@@ -125,9 +125,23 @@ class TestForgottenFrontsPack(unittest.TestCase):
                 self.assertGreaterEqual(p0_cnt, 10, f"{p.name}: too few player units")
                 self.assertGreaterEqual(p1_cnt, 10, f"{p.name}: too few enemy units")
 
-                # Check every unit is on passable ground, valid uid, and properly crewed
+                # Check every unit is on dry passable ground (never water!), valid uid, and properly crewed
                 seen_coords = set()
                 obs = ch["P-OBSTACLES"]
+                fl_chunk = ch["P-FLAGS"]
+                tpl_paths = {
+                    "India 1 - Kohima 1944.ssm": GAME_DIR / "maps" / "mplay" / "(2x2) Jungles.smm",
+                    "India 2 - Asal Uttar 1965.ssm": GAME_DIR / "maps" / "mplay" / "(2x2) Two Rivers.smm",
+                    "India 3 - Longewala 1971.ssm": GAME_DIR / "maps" / "single" / "Desert.ssm",
+                    "Israel 1 - Abu-Ageila 1967.ssm": GAME_DIR / "maps" / "single" / "DesertEndeavour.ssm",
+                    "China 1942 - Changsha.ssm": GAME_DIR / "maps" / "mplay" / "(2x2) Cross.smm",
+                    "New Guinea 1942 - Milne Bay.ssm": GAME_DIR / "maps" / "single" / "BigLanding.ssm",
+                }
+                orig_obs = orig_fl = None
+                if self.has_game and p.name in tpl_paths and tpl_paths[p.name].is_file():
+                    _, _, tch = ssm_tool.load_raw_chunks(tpl_paths[p.name])
+                    orig_obs = tch["P-OBSTACLES"]
+                    orig_fl = tch["P-FLAGS"]
                 for u in units:
                     self.assertIn(u.uid, uid_map)
                     if self.has_game:
@@ -137,10 +151,28 @@ class TestForgottenFrontsPack(unittest.TestCase):
                             self.assertEqual(len(u.crew), spec.crew_number, f"{p.name}: {u.uid} crew mismatch")
                     tx, ty = u.x // 32, u.y // 32
                     self.assertTrue(2 <= tx < w - 2 and 2 <= ty < h - 2, f"{p.name}: {u.uid} out of bounds ({tx},{ty})")
-                    tile_obs = struct.unpack_from("<H", obs, (ty * w + tx) * 2)[0]
+                    tile_idx = ty * w + tx
+                    tile_obs = struct.unpack_from("<H", obs, tile_idx * 2)[0]
+                    tile_fl = struct.unpack_from("<I", fl_chunk, tile_idx * 4)[0]
                     self.assertEqual(tile_obs, 15, f"{p.name}: {u.uid} spawned on impassable tile ({tx},{ty}) obs={tile_obs}")
+                    self.assertNotEqual(tile_fl & 0x0FF0, 0x06F0, f"{p.name}: {u.uid} spawned on water flag ({tx},{ty}) fl={tile_fl:#x}")
+                    if orig_obs is not None and orig_fl is not None:
+                        o_obs = struct.unpack_from("<H", orig_obs, tile_idx * 2)[0]
+                        o_fl = struct.unpack_from("<I", orig_fl, tile_idx * 4)[0]
+                        self.assertEqual(o_obs, 15, f"{p.name}: {u.uid} on original non-dry tile ({tx},{ty}) orig_obs={o_obs}")
+                        self.assertNotEqual(o_fl & 0x0FF0, 0x06F0, f"{p.name}: {u.uid} on original water ({tx},{ty})")
                     self.assertNotIn((u.x, u.y), seen_coords, f"{p.name}: stacked unit at ({u.x},{u.y})")
                     seen_coords.add((u.x, u.y))
+
+                # Ensure no stock deep-water tile (obs==3840) was turned into walkable ground
+                if orig_obs is not None:
+                    for idx_c in range(w * h):
+                        if struct.unpack_from("<H", orig_obs, idx_c * 2)[0] == 3840:
+                            self.assertEqual(
+                                struct.unpack_from("<H", obs, idx_c * 2)[0],
+                                3840,
+                                f"{p.name}: stock deep water tile cleared at idx={idx_c}",
+                            )
 
                 # Check I-SUPPORT, aviation slots, & descent/cargo unit IDs in I-PLAYERS
                 supp = ssm_tool.parse_support(ch["I-SUPPORT"], unames)
@@ -184,6 +216,10 @@ class TestForgottenFrontsPack(unittest.TestCase):
                     fx, fy, _, _, _ = struct.unpack_from("<5i", ch["I-FLAGS"], fi * 20)
                     if fx >= 0 and fy >= 0:
                         flags_pos[fi] = (fx, fy)
+                        f_obs = struct.unpack_from("<H", obs, (fy * w + fx) * 2)[0]
+                        f_fl = struct.unpack_from("<I", fl_chunk, (fy * w + fx) * 4)[0]
+                        self.assertEqual(f_obs, 15, f"{p.name}: flag {fi} on impassable tile ({fx},{fy}) obs={f_obs}")
+                        self.assertNotEqual(f_fl & 0x0FF0, 0x06F0, f"{p.name}: flag {fi} on water ({fx},{fy})")
 
                 # Validate I-SCRIPTS CAOF structure & references
                 isc = ch["I-SCRIPTS"]
@@ -220,6 +256,11 @@ class TestForgottenFrontsPack(unittest.TestCase):
                         elif t in (ssm_tool.OP_UPL, ssm_tool.OP_UGL) and ti >= 1:
                             zone_id = toks[ti - 1] & 0x7FFFFFFF
                             self.assertIn(zone_id, painted_zones, f"{p.name}: unpainted loc {zone_id}")
+                        elif t == ssm_tool.OP_UP and ti >= 4:
+                            up_utype = toks[ti - 4] & 0x7FFFFFFF
+                            up_player = toks[ti - 3] & 0x7FFFFFFF
+                            self.assertIn(up_utype, (1, 3, 9, 11, 15), f"{p.name}: invalid OP_UP utype={up_utype}")
+                            self.assertIn(up_player, (0, 1, 2, 3), f"{p.name}: invalid OP_UP player={up_player}")
                 self.assertEqual(spos, len(isc))
                 self.assertTrue(has_victory, f"{p.name}: missing Victory script")
                 self.assertTrue(has_defeat, f"{p.name}: missing Defeat script")

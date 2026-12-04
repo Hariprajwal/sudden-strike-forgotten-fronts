@@ -642,8 +642,13 @@ class ScriptBuilder:
         return [lit(1), lit(grp), lit(CMP_GT), lit(count), OP_UG]
 
     @staticmethod
-    def c_units_of_player_lt(player: int, count: int, utype: int = 0) -> List[int]:
-        return [lit(player), lit(utype), lit(CMP_LT), lit(count), OP_UP]
+    def c_units_of_player_lt(player: int, count: int, utype: int = 3) -> List[int]:
+        """Stock CAOF UP opcode order verified from Desert.ssm / DesertEndeavour.ssm: (utype, player, cmp, count)."""
+        return [lit(utype), lit(player), lit(CMP_LT), lit(count), OP_UP]
+
+    @staticmethod
+    def c_units_of_player_gt(player: int, count: int, utype: int = 3) -> List[int]:
+        return [lit(utype), lit(player), lit(CMP_GT), lit(count), OP_UP]
 
     @staticmethod
     def c_units_in_loc_player_gt(player: int, loc: int, count: int = 0) -> List[int]:
@@ -1099,17 +1104,18 @@ def synthesize_minimap(
 
 
 def clear_obstacles_rect(terrain: Dict[str, bytes], x0: int, y0: int, x1: int, y1: int) -> None:
-    """Ensure a rectangular tile corridor is vehicle- & infantry-passable."""
+    """Ensure dry land cells in rect are passable without EVER clearing water or aquatic shoreline tiles."""
     _scheme, w, h = struct.unpack("<3I", terrain["P-INFO"])
     obs = bytearray(terrain["P-OBSTACLES"])
     fl = bytearray(terrain["P-FLAGS"])
     for y in range(max(0, y0), min(h, y1 + 1)):
         for x in range(max(0, x0), min(w, x1 + 1)):
             idx = y * w + x
-            struct.pack_into("<H", obs, idx * 2, 15)
+            cur_obs = struct.unpack_from("<H", obs, idx * 2)[0]
             cur_fl = struct.unpack_from("<I", fl, idx * 4)[0]
-            if cur_fl & 0x0FF0 == 0x06F0:  # clear impassable rock flag if any
-                struct.pack_into("<I", fl, idx * 4, 32768)
+            if cur_obs == 3840 or (cur_fl & 0x0FF0) == 0x06F0 or (cur_obs != 15 and cur_obs != 240):
+                continue
+            struct.pack_into("<H", obs, idx * 2, 15)
     terrain["P-OBSTACLES"] = bytes(obs)
     terrain["P-FLAGS"] = bytes(fl)
 

@@ -84,9 +84,9 @@ def add_standard_end_triggers(
     )
     sb.add(sb.c_timer(win_delay_timer), sb.a_victory())
 
-    # Defeat if all player units lost after 15s
+    # Defeat if all player combat troops & vehicles are lost after 15s (utype=3 matches Desert.ssm)
     sb.add(
-        sb.c_and(sb.c_time_gt(15), sb.c_units_of_player_lt(0, 1)),
+        sb.c_and(sb.c_time_gt(15), sb.c_units_of_player_lt(0, 1, utype=3)),
         sb.a_dialog(loss_phrase_id) + sb.a_start_timer(loss_delay_timer, 4),
     )
     sb.add(sb.c_timer(loss_delay_timer), sb.a_defeat())
@@ -97,9 +97,6 @@ def add_standard_end_triggers(
 # ===========================================================================
 def build_india_1(base_unames, custom_ids, cat, tpl_players):
     terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "mplay" / "(2x2) Jungles.smm")
-    # Ensure Garrison Hill center (120,120) and NW relief corridor are passable
-    ssm_tool.clear_obstacles_rect(terrain, 108, 108, 138, 138)
-    ssm_tool.clear_obstacles_rect(terrain, 16, 42, 42, 62)
 
     m = mission_lib.MissionAssembler(
         "India 1 - Kohima 1944",
@@ -146,45 +143,45 @@ def build_india_1(base_unames, custom_ids, cat, tpl_players):
         6: "DEFEAT: Garrison Hill has fallen to the Japanese offensive.",
     }
 
-    # Zones on 256x256 map
-    m.zones.paint_circle(1, 122, 122, 18)   # Garrison Hill / Tennis Court perimeter
-    m.zones.paint_circle(2, 122, 56, 14)    # North Ridge approach
-    m.zones.paint_circle(3, 122, 192, 14)   # South Ridge approach
-    m.zones.paint_circle(4, 215, 118, 16)   # East Airfield & Japanese HQ
-    m.zones.paint_circle(5, 32, 52, 12)     # NW Dimapur Road entry
+    # Zones on 256x256 Jungles map (100% verified dry land connected across stock bridges)
+    m.zones.paint_circle(1, 96, 144, 14)    # Garrison Hill / Tennis Court (Central-West Island ridge)
+    m.zones.paint_circle(2, 64, 52, 16)     # North NW Ridge
+    m.zones.paint_circle(3, 48, 226, 14)    # South Highway
+    m.zones.paint_circle(4, 162, 152, 14)   # Central-East Ridge (across bridge)
+    m.zones.paint_circle(5, 36, 140, 12)    # West Dimapur Road bridge approach
 
-    # Flags for reinforcements
-    m.set_flag(0, 20, 48, owner=16)    # Player relief entry NW
-    m.set_flag(1, 242, 48, owner=1)    # Enemy NE
-    m.set_flag(2, 238, 170, owner=1)   # Enemy SE
-    m.set_flag(3, 240, 230, owner=1)   # Enemy S
+    # Flags for reinforcements (all on verified dry highway approaches)
+    m.set_flag(0, 20, 140, owner=16)   # Player relief entry West Dimapur Road
+    m.set_flag(1, 196, 52, owner=1)    # Enemy NE
+    m.set_flag(2, 220, 138, owner=1)   # Enemy East Ridge
+    m.set_flag(3, 216, 226, owner=1)   # Enemy SE Highway
 
-    # Player garrison at Garrison Hill (122, 122)
-    m.spawn_squad(["assam_rifles"] * 6 + ["gurkha_kukri"] * 4 + ["eofficer", "cmedic"], 118, 118, player=0, grp=1, expa=40)
-    m.spawn_squad(["eguner"] * 6 + ["esmguner"] * 4 + ["piat"] * 3 + ["eminer"] * 2, 126, 124, player=0, grp=1, expa=35)
-    m.spawn_unit("25p", 116, 126, player=0, grp=1, direction=8, expa=35)
-    m.spawn_unit("17p", 128, 116, player=0, grp=1, direction=8, expa=35)
-    m.spawn_unit("vickers.f", 126, 128, player=0, grp=1, direction=8)
-    m.spawn_unit("vickers.f", 116, 116, player=0, grp=1, direction=24)
-    m.spawn_supply_truck("bedford", 120, 124, player=0, grp=1)
-    m.spawn_supply_truck("bedford", 124, 120, player=0, grp=1)
-    m.spawn_unit("etanker", 121, 127, player=0, grp=1)
+    # Player garrison on dry Central-West Garrison Hill (96, 144)
+    m.spawn_squad(["assam_rifles"] * 6 + ["gurkha_kukri"] * 4 + ["eofficer", "cmedic"], 94, 142, player=0, grp=1, expa=40)
+    m.spawn_squad(["eguner"] * 6 + ["esmguner"] * 4 + ["piat"] * 3 + ["eminer"] * 2, 100, 146, player=0, grp=1, expa=35)
+    m.spawn_unit("25p", 90, 148, player=0, grp=1, direction=8, expa=35)
+    m.spawn_unit("17p", 102, 138, player=0, grp=1, direction=8, expa=35)
+    m.spawn_unit("vickers.f", 98, 152, player=0, grp=1, direction=8)
+    m.spawn_unit("vickers.f", 90, 136, player=0, grp=1, direction=24)
+    m.spawn_supply_truck("bedford", 94, 148, player=0, grp=1)
+    m.spawn_supply_truck("bedford", 98, 140, player=0, grp=1)
+    m.spawn_unit("etanker", 93, 150, player=0, grp=1)
 
-    # Minefields protecting Tennis Court eastern/southern lip
-    m.paint_minefield(136, 110, 142, 134, mine_type=1, density=0.35, seed=11)
-    m.paint_minefield(112, 136, 134, 142, mine_type=1, density=0.30, seed=12)
+    # Minefields protecting Garrison Hill eastern & southern bridge approaches
+    m.paint_minefield(110, 132, 114, 156, mine_type=1, density=0.35, seed=11)
+    m.paint_minefield(88, 162, 108, 168, mine_type=1, density=0.30, seed=12)
 
-    # Enemy Wave 1 (NE & SE pickets, grp 10 & 11)
-    m.spawn_squad(["jguner"] * 8 + ["jsmguner"] * 4 + ["jmortar"] * 2 + ["jofficer"], 175, 76, player=1, grp=10, direction=20, expa=25)
-    m.spawn_squad(["jguner"] * 8 + ["jsmguner"] * 4 + ["kamikaze"] * 2 + ["jofficer"], 178, 168, player=1, grp=11, direction=22, expa=25)
+    # Enemy Wave 1 (Central-East across river & South Highway pickets)
+    m.spawn_squad(["jguner"] * 8 + ["jsmguner"] * 4 + ["jmortar"] * 2 + ["jofficer"], 162, 150, player=1, grp=10, direction=24, expa=25)
+    m.spawn_squad(["jguner"] * 8 + ["jsmguner"] * 4 + ["kamikaze"] * 2 + ["jofficer"], 50, 222, player=1, grp=11, direction=0, expa=25)
 
-    # Enemy Garrison at East Airfield & HQ (grp 12)
-    m.spawn_squad(["jguner"] * 8 + ["jhmg"] * 2 + ["jofficer"], 212, 118, player=1, grp=12, direction=24, expa=30)
-    m.spawn_unit("75mount", 206, 126, player=1, grp=12, direction=24)
-    m.spawn_unit("75mount", 208, 110, player=1, grp=12, direction=24)
-    m.spawn_unit("type.88", 220, 116, player=1, grp=12, direction=24)
-    m.spawn_unit("2597.chi-kha", 202, 118, player=1, grp=12, direction=24)
-    m.spawn_unit("2597.chi-kha", 204, 122, player=1, grp=12, direction=24)
+    # Enemy Garrison at East Ridge (grp 12)
+    m.spawn_squad(["jguner"] * 8 + ["jhmg"] * 2 + ["jofficer"], 220, 138, player=1, grp=12, direction=24, expa=30)
+    m.spawn_unit("75mount", 216, 144, player=1, grp=12, direction=24)
+    m.spawn_unit("75mount", 216, 132, player=1, grp=12, direction=24)
+    m.spawn_unit("type.88", 226, 138, player=1, grp=12, direction=24)
+    m.spawn_unit("2597.chi-kha", 212, 136, player=1, grp=12, direction=24)
+    m.spawn_unit("2597.chi-kha", 212, 140, player=1, grp=12, direction=24)
 
     # Enemy support waves (blocks 0, 1) & Player 5th Indian Div Relief (block 2)
     m.add_support_convoy(0, [("jguner", 13, 10), ("jsmguner", 13, 6), ("kamikaze", 13, 2), ("jofficer", 13, 1)], player=1, expa=30)
@@ -216,7 +213,7 @@ def build_india_1(base_unames, custom_ids, cat, tpl_players):
     # 5:10 - 5th Indian Division M3 Grants + Gurkha relief!
     sb.add(sb.c_timer(4), sb.a_autosave() + sb.a_camera(5) + sb.a_dialog(4) + sb.a_send_reinf(0, 2, 0, 5, 0))
 
-    add_standard_end_triggers(m, 5, 6, sb.c_units_of_player_lt(1, 4))
+    add_standard_end_triggers(m, 5, 6, sb.c_units_of_player_lt(1, 4, utype=3))
     m.build_ssm(OUT_DIST / "India 1 - Kohima 1944.ssm")
 
 
@@ -263,17 +260,17 @@ def build_india_2(base_unames, custom_ids, cat, tpl_players):
         6: "DEFEAT: Our armored line at Asal Uttar has collapsed.",
     }
 
-    # 128x128 Two Rivers: rivers at x~32 and x~96
+    # 128x128 Two Rivers: rivers at x~32 and x~96, bridges at y=15,26,33,104,105,116
     m.zones.paint_circle(1, 64, 64, 16)    # Central Horseshoe Trap
     m.zones.paint_circle(2, 64, 24, 12)    # North sugarcane flank
     m.zones.paint_circle(3, 64, 104, 12)   # South sugarcane flank
     m.zones.paint_circle(4, 16, 40, 12)    # West bank enemy staging
-    m.zones.paint_circle(5, 110, 64, 12)   # East bank Indian HQ
+    m.zones.paint_circle(5, 114, 64, 10)   # East bank Indian HQ (dry)
 
-    m.set_flag(0, 120, 64, owner=16)   # East Indian entry
-    m.set_flag(1, 64, 8, owner=16)     # North ambush entry
-    m.set_flag(2, 6, 36, owner=1)      # NW enemy entry
-    m.set_flag(3, 6, 92, owner=1)      # SW enemy entry
+    m.set_flag(0, 116, 105, owner=16)  # East Indian entry aligned with East Bridge (99,105)
+    m.set_flag(1, 64, 14, owner=16)    # North ambush entry
+    m.set_flag(2, 14, 26, owner=1)     # NW enemy entry aligned with West North Bridge (34,26)
+    m.set_flag(3, 14, 104, owner=1)    # SW enemy entry aligned with West South Bridge (32,104)
 
     # Player Central Horseshoe + East Reserve
     m.spawn_unit("centurion_mk7", 68, 50, player=0, grp=1, direction=24, expa=45)
@@ -323,7 +320,7 @@ def build_india_2(base_unames, custom_ids, cat, tpl_players):
     # Indian East Counterattack reinforcement
     sb.add(sb.c_timer(3), sb.a_send_reinf(0, 2, 0, 1, 0))
 
-    add_standard_end_triggers(m, 5, 6, sb.c_units_of_player_lt(1, 3))
+    add_standard_end_triggers(m, 5, 6, sb.c_units_of_player_lt(1, 3, utype=3))
     m.build_ssm(OUT_DIST / "India 2 - Asal Uttar 1965.ssm")
 
 
@@ -375,7 +372,7 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
 
     m.zones.paint_circle(1, 44, 36, 14)   # Longewala Post
     m.zones.paint_circle(2, 66, 76, 16)   # Central Desert Track
-    m.zones.paint_circle(3, 98, 54, 14)   # Eastern Dune Flank
+    m.zones.paint_circle(3, 94, 38, 12)   # Eastern Dune Flank (dry open desert)
 
     m.set_flag(0, 118, 28, owner=16)  # East Indian relief entry
     m.set_flag(1, 56, 120, owner=1)   # South enemy armor entry
@@ -412,7 +409,7 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
 
     sb = m.scripts
     # 6 minute countdown (360s) to Dawn!
-    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_countdown(360) + sb.a_start_timer(1, 55) + sb.a_start_timer(2, 145) + sb.a_start_timer(3, 225) + sb.a_start_timer(4, 360))
+    sb.add(sb.c_mist(), sb.a_set_cell(0, 0) + sb.a_camera(1) + sb.a_dialog(0) + sb.a_countdown(360) + sb.a_start_timer(1, 55) + sb.a_start_timer(2, 145) + sb.a_start_timer(3, 225) + sb.a_start_timer(4, 360))
     sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 1, 2, 0))
     sb.add(sb.c_timer(2), sb.a_phrase(2))
     sb.add(sb.c_timer(3), sb.a_phrase(3) + sb.a_send_reinf(1, 1, 2, 3, 0))
@@ -431,7 +428,7 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
         + sb.a_set_ai(11, ssm_tool.AI_TANK_GUARD, 3, 3),
     )
 
-    add_standard_end_triggers(m, 5, 6, sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_of_player_lt(1, 3)))
+    add_standard_end_triggers(m, 5, 6, sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_of_player_lt(1, 3, utype=3)))
     m.build_ssm(OUT_DIST / "India 3 - Longewala 1971.ssm")
 
 
@@ -440,7 +437,6 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
 # ===========================================================================
 def build_israel_1(base_unames, custom_ids, cat, tpl_players):
     terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "single" / "DesertEndeavour.ssm")
-    ssm_tool.clear_obstacles_rect(terrain, 200, 110, 240, 150)
 
     m = mission_lib.MissionAssembler(
         "Israel 1 - Abu-Ageila 1967",
@@ -483,7 +479,7 @@ def build_israel_1(base_unames, custom_ids, cat, tpl_players):
 
     m.zones.paint_circle(1, 218, 128, 16)  # East IDF assembly
     m.zones.paint_circle(2, 136, 118, 18)  # Central Umm-Katef crossroads
-    m.zones.paint_circle(3, 56, 98, 16)    # West rear artillery park
+    m.zones.paint_circle(3, 98, 102, 14)   # West rear artillery park (dry Sinai mainland)
     m.zones.paint_circle(4, 150, 220, 16)  # South Egyptian tank counterattack
 
     m.set_flag(0, 244, 128, owner=16)
@@ -508,10 +504,10 @@ def build_israel_1(base_unames, custom_ids, cat, tpl_players):
     m.spawn_unit("zis-3", 146, 114, player=1, grp=10, direction=8)
     m.spawn_unit("zis-3", 146, 124, player=1, grp=10, direction=8)
 
-    # Rear artillery park (Zone 3)
-    for ay in [90, 98, 106]:
-        m.spawn_unit("d-1", 54, ay, player=1, grp=11, direction=8)
-    m.spawn_squad(["rguner"] * 6 + ["rsmguner"] * 4, 62, 98, player=1, grp=11, direction=8)
+    # Rear artillery park (Zone 3 on connected Sinai mainland)
+    for ay in [94, 102, 110]:
+        m.spawn_unit("d-1", 96, ay, player=1, grp=11, direction=8)
+    m.spawn_squad(["rguner"] * 6 + ["rsmguner"] * 4, 102, 102, player=1, grp=11, direction=8)
 
     # Support waves: Player C-47 Para drop via script + Eastern armor + Enemy South counterattack
     m.add_support_convoy(0, [("t-34-85", 12, 4), ("su-85", 12, 2), ("ba64", 12, 2), ("rsmguner", 12, 8)], player=1, expa=25)
@@ -532,7 +528,7 @@ def build_israel_1(base_unames, custom_ids, cat, tpl_players):
     # 4:00 - Second IDF armor echelon arrives from East
     sb.add(sb.c_timer(2), sb.a_phrase(3) + sb.a_send_reinf(0, 1, 0, 2, 0))
 
-    add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 4))
+    add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 4, utype=3))
     m.build_ssm(OUT_DIST / "Israel 1 - Abu-Ageila 1967.ssm")
 
 
@@ -639,13 +635,13 @@ def build_israel_2(base_unames, custom_ids, cat, tpl_players):
     }
 
     sb = m.scripts
-    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_countdown(360) + sb.a_start_timer(1, 50) + sb.a_start_timer(2, 145) + sb.a_start_timer(3, 220) + sb.a_start_timer(4, 360))
+    sb.add(sb.c_mist(), sb.a_set_cell(0, 0) + sb.a_camera(1) + sb.a_dialog(0) + sb.a_countdown(360) + sb.a_start_timer(1, 50) + sb.a_start_timer(2, 145) + sb.a_start_timer(3, 220) + sb.a_start_timer(4, 360))
     sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 2, 1, 0))
     sb.add(sb.c_timer(2), sb.a_phrase(2) + sb.a_send_reinf(0, 2, 1, 2, 0))
     sb.add(sb.c_timer(3), sb.a_phrase(3) + sb.a_send_reinf(1, 1, 3, 2, 0))
     sb.add(sb.c_timer(4), sb.a_autosave() + sb.a_set_cell(0, 1) + sb.a_dialog(4) + sb.a_send_reinf(0, 3, 0, 3, 0))
 
-    add_standard_end_triggers(m, 5, 6, sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_of_player_lt(1, 3)))
+    add_standard_end_triggers(m, 5, 6, sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_of_player_lt(1, 3, utype=3)))
     m.build_ssm(OUT_DIST / "Israel 2 - Valley of Tears 1973.ssm")
 
 
@@ -760,7 +756,7 @@ def build_eritrea_keren(base_unames, custom_ids, cat, tpl_players):
         sb.a_autosave() + sb.a_dialog(2) + sb.a_send_reinf(0, 1, 0, 4, 0),
     )
 
-    add_standard_end_triggers(m, 3, 4, sb.c_and(sb.c_units_in_loc_player_gt(0, 4, 3), sb.c_units_of_player_lt(1, 4)))
+    add_standard_end_triggers(m, 3, 4, sb.c_and(sb.c_units_in_loc_player_gt(0, 4, 3), sb.c_units_of_player_lt(1, 4, utype=3)))
     m.build_ssm(OUT_DIST / "Eritrea 1941 - Battle of Keren.ssm")
 
 
@@ -871,7 +867,7 @@ def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
     }
 
     sb = m.scripts
-    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_countdown(300) + sb.a_start_timer(1, 60) + sb.a_start_timer(2, 150) + sb.a_start_timer(3, 225) + sb.a_start_timer(4, 300))
+    sb.add(sb.c_mist(), sb.a_set_cell(0, 0) + sb.a_camera(1) + sb.a_dialog(0) + sb.a_countdown(300) + sb.a_start_timer(1, 60) + sb.a_start_timer(2, 150) + sb.a_start_timer(3, 225) + sb.a_start_timer(4, 300))
     sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_send_reinf(1, 1, 2, 1, 0))
     sb.add(sb.c_timer(2), sb.a_phrase(2) + sb.a_send_planes(1, ssm_tool.PLANE_BOMBER, 2, 1, 0) + sb.a_send_planes(0, ssm_tool.PLANE_FIGHTER, 2, 1, 0) + sb.a_send_reinf(1, 0, 3, 1, 0))
     sb.add(sb.c_timer(3), sb.a_phrase(3) + sb.a_send_reinf(0, 2, 0, 1, 0))
@@ -879,7 +875,7 @@ def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
 
     win_cond = sb.c_or(
         sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_in_loc_player_gt(0, 2, 5)),
-        sb.c_units_of_player_lt(1, 3),
+        sb.c_units_of_player_lt(1, 3, utype=3),
     )
     add_standard_end_triggers(m, 5, 6, win_cond)
     m.build_ssm(OUT_DIST / "Libya 1942 - Bir Hakeim.ssm")
@@ -966,7 +962,7 @@ def build_finland_raate(base_unames, custom_ids, cat, tpl_players):
     sb.add(sb.c_timer(1), sb.a_phrase(2) + sb.a_send_reinf(1, 0, 1, 3, 0))
     sb.add(sb.c_timer(2), sb.a_autosave() + sb.a_phrase(3) + sb.a_send_reinf(0, 1, 0, 1, 0))
 
-    add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 3))
+    add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 3, utype=3))
     m.build_ssm(OUT_DIST / "Finland 1940 - Raate Road.ssm")
 
 
@@ -1011,29 +1007,29 @@ def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
         4: "DEFEAT: Changsha has fallen to the 11th Army.",
     }
 
-    m.zones.paint_circle(1, 128, 128, 18)  # Central Changsha city core
-    m.zones.paint_circle(2, 190, 62, 16)   # NE Japanese crossing
-    m.zones.paint_circle(3, 62, 190, 16)   # SW Japanese crossing
+    m.zones.paint_circle(1, 80, 162, 18)   # Changsha SW walled city core (verified West continent)
+    m.zones.paint_circle(2, 78, 58, 16)    # NW Town highway approach
+    m.zones.paint_circle(3, 186, 198, 16)  # SE Japanese staging across South Bridge
 
     m.set_flag(0, 26, 26, owner=16)    # NW flanking Chinese army
-    m.set_flag(1, 228, 228, owner=16)  # SE flanking Chinese army
-    m.set_flag(2, 240, 40, owner=1)    # NE Japanese wave
-    m.set_flag(3, 24, 224, owner=1)    # SW Japanese wave
+    m.set_flag(1, 26, 224, owner=16)   # SW flanking Chinese army
+    m.set_flag(2, 92, 22, owner=1)     # North Japanese pressure
+    m.set_flag(3, 224, 224, owner=1)   # SE Japanese wave (crosses South Bridge)
 
-    # Player 10th Corps inside Changsha urban core (128, 128)
-    m.spawn_squad(["china_10corps"] * 12 + ["rhmg"] * 4 + ["rats"] * 4 + ["rofficer"] * 2 + ["eminer"] * 2 + ["cmedic"], 128, 128, player=0, grp=1, expa=45)
-    m.spawn_unit("82mm", 122, 124, player=0, grp=1)
-    m.spawn_unit("82mm", 134, 132, player=0, grp=1)
-    m.spawn_unit("zis-3", 124, 134, player=0, grp=1)
-    m.spawn_unit("zis-3", 134, 122, player=0, grp=1)
-    m.spawn_unit("t-26", 128, 120, player=0, grp=1)
-    m.spawn_supply_truck("zis-5", 126, 128, player=0, grp=1)
-    m.spawn_supply_truck("zis-5", 130, 128, player=0, grp=1)
+    # Player 10th Corps inside SW Changsha walled city (80, 162)
+    m.spawn_squad(["china_10corps"] * 12 + ["rhmg"] * 4 + ["rats"] * 4 + ["rofficer"] * 2 + ["eminer"] * 2 + ["cmedic"], 80, 162, player=0, grp=1, expa=45)
+    m.spawn_unit("82mm", 74, 158, player=0, grp=1)
+    m.spawn_unit("82mm", 86, 166, player=0, grp=1)
+    m.spawn_unit("zis-3", 76, 168, player=0, grp=1)
+    m.spawn_unit("zis-3", 86, 156, player=0, grp=1)
+    m.spawn_unit("t-26", 80, 154, player=0, grp=1)
+    m.spawn_supply_truck("zis-5", 78, 162, player=0, grp=1)
+    m.spawn_supply_truck("zis-5", 82, 162, player=0, grp=1)
 
-    m.paint_minefield(104, 104, 152, 110, mine_type=1, density=0.25, seed=1942)
+    m.paint_minefield(68, 140, 96, 146, mine_type=1, density=0.25, seed=1942)
 
-    # Japanese 11th Army spearheads pushing from NE & SW
-    for (jx, jy, gid, d) in [(190, 62, 10, 20), (62, 190, 11, 4)]:
+    # Japanese 11th Army spearheads pushing from NW highway & SE South Bridge
+    for (jx, jy, gid, d) in [(78, 58, 10, 16), (176, 206, 11, 24)]:
         m.spawn_unit("2597.chi-kha", jx, jy, player=1, grp=gid, direction=d, expa=25)
         m.spawn_unit("type3.chi-noo", jx + 4, jy + 3, player=1, grp=gid, direction=d, expa=25)
         m.spawn_unit("75mount", jx - 3, jy + 4, player=1, grp=gid, direction=d)
@@ -1055,7 +1051,7 @@ def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
     sb.add(sb.c_or(sb.c_units_in_loc_player_gt(1, 1, 2), sb.c_timer(1)), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 2, 1, 0))
     sb.add(sb.c_timer(2), sb.a_autosave() + sb.a_dialog(2) + sb.a_send_reinf(0, 1, 0, 1, 0) + sb.a_send_reinf(0, 2, 1, 1, 0))
 
-    add_standard_end_triggers(m, 3, 4, sb.c_units_of_player_lt(1, 4))
+    add_standard_end_triggers(m, 3, 4, sb.c_units_of_player_lt(1, 4, utype=3))
     m.build_ssm(OUT_DIST / "China 1942 - Changsha.ssm")
 
 
@@ -1102,12 +1098,12 @@ def build_milne_bay(base_unames, custom_ids, cat, tpl_players):
     }
 
     m.zones.paint_circle(1, 90, 128, 16)   # Airstrip No. 3 defense line
-    m.zones.paint_circle(2, 146, 128, 16)  # Eastern Beachhead
+    m.zones.paint_circle(2, 118, 144, 12)  # Eastern Dry Beachhead
     m.zones.paint_circle(3, 36, 128, 14)   # Western Base
 
     m.set_flag(0, 16, 128, owner=16)   # West 18th Bde entry
-    m.set_flag(1, 152, 46, owner=1)    # NE beach landing
-    m.set_flag(2, 152, 210, owner=1)   # SE beach landing
+    m.set_flag(1, 122, 158, owner=1)   # East coast beach landing
+    m.set_flag(2, 116, 198, owner=1)   # SE beach landing
 
     # Player Australian 7th Brigade at Airstrip No. 3 (x=90, y=128)
     m.spawn_squad(["aif_jungle"] * 10 + ["eguner"] * 6 + ["piat"] * 3 + ["eofficer"] * 2 + ["eminer"] * 2 + ["cmedic"], 90, 128, player=0, grp=1, direction=8, expa=45)
@@ -1120,11 +1116,11 @@ def build_milne_bay(base_unames, custom_ids, cat, tpl_players):
 
     m.paint_minefield(104, 114, 110, 142, mine_type=1, density=0.30, seed=1942)
 
-    # Japanese SNLF + Type 95 Ha-Go landing force on eastern coast
-    m.spawn_unit("2595.kha-go", 142, 120, player=1, grp=10, direction=24, expa=25)
-    m.spawn_unit("2595.kha-go", 144, 134, player=1, grp=10, direction=24, expa=25)
-    m.spawn_squad(["jguner"] * 10 + ["jsmguner"] * 6 + ["kamikaze"] * 3 + ["jofficer"], 146, 128, player=1, grp=10, direction=24, expa=30)
-    m.spawn_squad(["jguner"] * 6 + ["jhmg"] * 2 + ["type.01"], 150, 146, player=1, grp=11, direction=24, expa=25)
+    # Japanese SNLF + Type 95 Ha-Go landing force on verified dry Eastern coast
+    m.spawn_unit("2595.kha-go", 116, 140, player=1, grp=10, direction=24, expa=25)
+    m.spawn_unit("2595.kha-go", 120, 144, player=1, grp=10, direction=24, expa=25)
+    m.spawn_squad(["jguner"] * 10 + ["jsmguner"] * 6 + ["kamikaze"] * 3 + ["jofficer"], 120, 148, player=1, grp=10, direction=24, expa=30)
+    m.spawn_squad(["jguner"] * 6 + ["jhmg"] * 2 + ["type.01"], 122, 156, player=1, grp=11, direction=24, expa=25)
 
     m.add_support_convoy(0, [("jguner", 12, 8), ("jsmguner", 12, 6), ("2595.kha-go", 12, 2)], player=1, expa=25)
     m.add_support_convoy(1, [("aif_jungle", 2, 10), ("stuart", 2, 3), ("25p", 2, 1), ("piat", 2, 3)], player=0, expa=50, include_ammo_truck="bedford")
@@ -1141,7 +1137,7 @@ def build_milne_bay(base_unames, custom_ids, cat, tpl_players):
     sb.add(sb.c_timer(2), sb.a_phrase(2) + sb.a_send_planes(0, ssm_tool.PLANE_FIGHTER, 2, 2, 0))
     sb.add(sb.c_timer(3), sb.a_autosave() + sb.a_dialog(3) + sb.a_send_reinf(0, 1, 0, 2, 0))
 
-    add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 4))
+    add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 4, utype=3))
     m.build_ssm(OUT_DIST / "New Guinea 1942 - Milne Bay.ssm")
 
 

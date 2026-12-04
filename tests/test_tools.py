@@ -56,6 +56,29 @@ class TestSsmTool(unittest.TestCase):
             pos += 4 + blen
         self.assertEqual(pos, len(raw))
 
+        # Regression check: OP_UP must emit stock (utype, player, cmp, count) order with non-zero utype
+        up_toks = sb.c_units_of_player_lt(0, 1, utype=3)
+        self.assertEqual([t & 0x7FFFFFFF for t in up_toks[:-1]], [3, 0, ssm_tool.CMP_LT, 1])
+        self.assertEqual(up_toks[-1], ssm_tool.OP_UP)
+
+    def test_clear_obstacles_preserves_water(self):
+        w, h = 8, 8
+        obs = bytearray(struct.pack(f"<{w*h}H", *([15] * (w * h))))
+        fl = bytearray(struct.pack(f"<{w*h}I", *([32768] * (w * h))))
+        struct.pack_into("<H", obs, (2 * w + 2) * 2, 3840)
+        struct.pack_into("<H", obs, (2 * w + 3) * 2, 240)
+        struct.pack_into("<I", fl, (2 * w + 3) * 4, 0x86F0)
+        struct.pack_into("<H", obs, (2 * w + 4) * 2, 240)  # regular dry obstacle
+        terrain = {
+            "P-INFO": struct.pack("<3I", 0, w, h),
+            "P-OBSTACLES": bytes(obs),
+            "P-FLAGS": bytes(fl),
+        }
+        ssm_tool.clear_obstacles_rect(terrain, 1, 1, 5, 5)
+        self.assertEqual(struct.unpack_from("<H", terrain["P-OBSTACLES"], (2 * w + 2) * 2)[0], 3840)
+        self.assertEqual(struct.unpack_from("<H", terrain["P-OBSTACLES"], (2 * w + 3) * 2)[0], 240)
+        self.assertEqual(struct.unpack_from("<H", terrain["P-OBSTACLES"], (2 * w + 4) * 2)[0], 15)
+
     def test_roundtrip_stock_ssm_if_accessible(self):
         one_path = GAME_DIR / "maps" / "single" / "OneProblem.ssm"
         try:

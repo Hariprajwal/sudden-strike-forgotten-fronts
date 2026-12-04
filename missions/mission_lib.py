@@ -108,6 +108,7 @@ class MissionAssembler:
         self._road_splines = tuple(terrain.get("_ROAD_SPLINES", ()))
         self._orig_mini = self.terrain.get("P-MINI")
         self._orig_obs = self.terrain.get("P-OBSTACLES")
+        self._orig_flags = self.terrain.get("P-FLAGS")
         self.scheme, self.w, self.h = struct.unpack("<3I", self.terrain["P-INFO"])
         self.catalog = catalog
         self.unames, self.uid_map = ssm_tool.build_modded_unames(base_unames, custom_ids)
@@ -129,10 +130,12 @@ class MissionAssembler:
     def is_passable(self, tx: int, ty: int) -> bool:
         if tx < 3 or ty < 3 or tx >= self.w - 3 or ty >= self.h - 3:
             return False
-        obs = struct.unpack_from("<H", self.terrain["P-OBSTACLES"], (ty * self.w + tx) * 2)[0]
-        return obs == 15
+        idx = ty * self.w + tx
+        obs = struct.unpack_from("<H", self.terrain["P-OBSTACLES"], idx * 2)[0]
+        fl = struct.unpack_from("<I", self.terrain["P-FLAGS"], idx * 4)[0]
+        return obs == 15 and (fl & 0x0FF0) != 0x06F0
 
-    def find_passable(self, tx: int, ty: int, max_radius: int = 20, allow_occupied: bool = False) -> Tuple[int, int]:
+    def find_passable(self, tx: int, ty: int, max_radius: int = 28, allow_occupied: bool = False) -> Tuple[int, int]:
         tx = max(3, min(self.w - 4, tx))
         ty = max(3, min(self.h - 4, ty))
         for r in range(max_radius + 1):
@@ -144,9 +147,7 @@ class MissionAssembler:
                     if self.is_passable(nx, ny):
                         if allow_occupied or (nx, ny) not in self._occupied:
                             return nx, ny
-        # Fallback: force clear a tile if radius search somehow failed
-        ssm_tool.clear_obstacles_rect(self.terrain, tx - 1, ty - 1, tx + 1, ty + 1)
-        return tx, ty
+        raise ValueError(f"{self.title}: no dry passable tile near ({tx},{ty}) within r={max_radius}")
 
     def make_crew(self, uid: str, player: int, grp: int, expa: int = 20) -> List[ssm_tool.SubUnit]:
         spec = self.catalog.get(uid)
@@ -256,11 +257,11 @@ class MissionAssembler:
         self.support[block_idx] = blk
 
     def set_flag(self, flag_id: int, tx: int, ty: int, owner: int = 16) -> Tuple[int, int]:
-        ptx, pty = self.find_passable(tx, ty, max_radius=8, allow_occupied=True)
+        ptx, pty = self.find_passable(tx, ty, max_radius=14, allow_occupied=True)
         # Keep flags slightly inset from border so reinforcement convoys enter cleanly
         ptx = max(3, min(self.w - 4, ptx))
         pty = max(3, min(self.h - 4, pty))
-        ssm_tool.clear_obstacles_rect(self.terrain, ptx - 2, pty - 2, ptx + 2, pty + 2)
+        ssm_tool.clear_obstacles_rect(self.terrain, ptx - 1, pty - 1, ptx + 1, pty + 1)
         self.flags[flag_id] = (ptx, pty, owner)
         return ptx, pty
 
