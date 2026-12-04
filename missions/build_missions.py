@@ -12,13 +12,12 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(ROOT / "missions"))
-sys.path.insert(0, str(ROOT / "mod_units"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-import build_mod
-import mission_lib
-import ssm_tool
+from missions import mission_lib
+from mod_units import build_mod
+from tools import ssm_tool
 
 GAME_DIR = Path(r"C:\GOG Games\Sudden Strike Resource War")
 OUT_DIST = ROOT / "missions" / "dist"

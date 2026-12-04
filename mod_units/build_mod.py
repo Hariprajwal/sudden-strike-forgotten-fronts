@@ -12,9 +12,10 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-import sue_tool
+from tools import sue_tool
 
 GAME_DIR = Path(r"C:\GOG Games\Sudden Strike Resource War")
 OUT_SRC_DESC = ROOT / "mod_units" / "desc_src"
