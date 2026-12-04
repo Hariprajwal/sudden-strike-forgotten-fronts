@@ -1,0 +1,13 @@
+# Ignore environment secrets
+.env
+.env.*
+
+# Ignore reference repositories cloned into temp_repos
+temp_repos/
+
+# Ignore temporary/unpacked game archives and build outputs
+*.bak*
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
