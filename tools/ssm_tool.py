@@ -608,9 +608,9 @@ class ScriptBuilder:
 
     def add(self, cond_toks: Sequence[int], act_toks: Sequence[int], once: bool = True) -> None:
         toks: List[int] = list(cond_toks)
+        toks.append(OP_ETC)
         if once:
-            toks.append(OP_ETC)
-        toks.append(OP_NOOP_11)
+            toks.append(OP_NOOP_11)
         toks.extend(act_toks)
         toks.append(0x7FFFFFFF)
         raw = b"CAOF" + b"".join(struct.pack("<I", t) for t in toks)
@@ -634,12 +634,12 @@ class ScriptBuilder:
         return [lit(CMP_LT), lit(seconds), OP_TMS]
 
     @staticmethod
-    def c_units_in_group_lt(grp: int, count: int) -> List[int]:
-        return [lit(1), lit(grp), lit(CMP_LT), lit(count), OP_UG]
+    def c_units_in_group_lt(grp: int, count: int, utype: int = 3) -> List[int]:
+        return [lit(utype), lit(grp), lit(CMP_LT), lit(count), OP_UG]
 
     @staticmethod
-    def c_units_in_group_gt(grp: int, count: int) -> List[int]:
-        return [lit(1), lit(grp), lit(CMP_GT), lit(count), OP_UG]
+    def c_units_in_group_gt(grp: int, count: int, utype: int = 3) -> List[int]:
+        return [lit(utype), lit(grp), lit(CMP_GT), lit(count), OP_UG]
 
     @staticmethod
     def c_units_of_player_lt(player: int, count: int, utype: int = 3) -> List[int]:
@@ -1134,7 +1134,5 @@ def add_terrain_objects(terrain: Dict[str, bytes], objects: Sequence[Tuple[int, 
     """Append (x_px, y_px, layer, obj_id, hp_hi) visual objects to P-OBJECTS."""
     buf = bytearray(terrain["P-OBJECTS"])
     for x_px, y_px, layer, obj_id, hp_hi in objects:
-        oid_lo = obj_id & 0xFF
-        oid_hi = (obj_id >> 8) & 0xFF
-        buf.extend(struct.pack("<HHBHBBB", x_px, y_px, layer, 45824, 0, oid_lo, oid_hi))
+        buf.extend(struct.pack("<HHBBBBH", x_px, y_px, layer, 0, 179, hp_hi & 0xFF, obj_id))
     terrain["P-OBJECTS"] = bytes(buf)

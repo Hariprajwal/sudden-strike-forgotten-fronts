@@ -129,8 +129,9 @@ def build_india_1(base_unames, custom_ids, cat, tpl_players):
         "Primary Objectives:\n"
         "1. Hold Garrison Hill (central ridge) against Japanese night & flank assaults.\n"
         "2. Link up with the 5th Indian Division armored relief column from the Northwest.\n"
-        "3. Repel the Japanese 31st Division assault and secure the Eastern Airfield ridge.\n\n"
-        "Hint: Watch for C-47 supply & paratroop drops over Garrison Hill!"
+        "3. Repel the Japanese 31st Division assault and secure the Eastern Airfield ridge.\n"
+        "4. Hold the Kohima Field Hospital (South Ridge) & capture the Dimapur Workshop (West Road).\n\n"
+        "Hint: Watch for C-47 drops! Holding the Hospital spawns Gurkha squads; the Workshop repairs Lee-Grants!"
     )
 
     m.phrases = {
@@ -169,7 +170,7 @@ def build_india_1(base_unames, custom_ids, cat, tpl_players):
 
     # Minefields protecting Garrison Hill eastern & southern bridge approaches
     m.paint_minefield(110, 132, 114, 156, mine_type=1, density=0.35, seed=11)
-    m.paint_minefield(88, 162, 108, 168, mine_type=1, density=0.30, seed=12)
+    m.paint_minefield(88, 159, 108, 163, mine_type=1, density=0.30, seed=12)
 
     # Enemy Wave 1 (Central-East across river & South Highway pickets)
     m.spawn_squad(["jguner"] * 8 + ["jsmguner"] * 4 + ["jmortar"] * 2 + ["jofficer"], 162, 150, player=1, grp=10, direction=24, expa=25)
@@ -213,6 +214,29 @@ def build_india_1(base_unames, custom_ids, cat, tpl_players):
     # 5:10 - 5th Indian Division M3 Grants + Gurkha relief!
     sb.add(sb.c_timer(4), sb.a_autosave() + sb.a_camera(5) + sb.a_dialog(4) + sb.a_send_reinf(0, 2, 0, 5, 0))
 
+    # Capturable Field Hospital (South Garrison Ridge) & Dimapur Road Repair Workshop
+    m.add_capturable_facility(
+        name="Kohima Aid Hospital",
+        tx=96, ty=170,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        dom_id=324,
+        unit_specs=[("assam_rifles", 3), ("gurkha_kukri", 2), ("eguner", 2), ("cmedic", 1)],
+        period_sec=75, first_delay_sec=25, max_alive=20, zone_radius=4, expa=40,
+        capture_text="Kohima Field Hospital secured! Recovered Indian & Gurkha troops will muster here.",
+        lost_text="Warning: Enemy troops inside Kohima Field Hospital! Clear them to resume medical reinforcements!",
+        spawn_text="Kohima Hospital: Recovered infantry & medics are ready for duty!",
+    )
+    m.add_capturable_facility(
+        name="Dimapur Road Workshop",
+        tx=15, ty=160,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        unit_specs=[("india_lee_grant", 1), ("piat", 2), ("eminer", 1)],
+        period_sec=95, first_delay_sec=30, max_alive=8, zone_radius=5, expa=45,
+        capture_text="Dimapur Repair Workshop is ours! Repaired M3 Lee-Grants & PIAT teams will deploy shortly.",
+        lost_text="We lost the Dimapur Repair Workshop!",
+        spawn_text="Dimapur Workshop: Repaired M3 Lee-Grant tank & PIAT team deployed!",
+    )
+
     add_standard_end_triggers(m, 5, 6, sb.c_units_of_player_lt(1, 4, utype=3))
     m.build_ssm(OUT_DIST / "India 1 - Kohima 1944.ssm")
 
@@ -246,8 +270,9 @@ def build_india_2(base_unames, custom_ids, cat, tpl_players):
         "Primary Objectives:\n"
         "1. Lure the enemy armored spearhead into the central Horseshoe Trap.\n"
         "2. Ambush the column with concealed 106mm RCL Jeeps & Centurion crossfire.\n"
-        "3. Destroy the enemy armored regiments and recapture the western crossing.\n\n"
-        "Hint: Keep 106mm RCL Jeeps behind cover - their HEAT rounds shred Pattons at close range!"
+        "3. Destroy the enemy armored regiments and recapture the western crossing.\n"
+        "4. Hold the Asal Uttar Field Hospital (West Horseshoe) & capture Chima Workshop (Zone 2 North).\n\n"
+        "Hint: Keep 106mm RCL Jeeps behind cover - capturing Chima Workshop repairs extra Centurions!"
     )
 
     m.phrases = {
@@ -301,15 +326,17 @@ def build_india_2(base_unames, custom_ids, cat, tpl_players):
     m.add_support_convoy(0, [("rcl_jeep_106", 2, 3), ("centurion_mk7", 2, 2), ("gurkha_kukri", 2, 6)], player=0, expa=55, include_ammo_truck="bedford")
     m.add_support_convoy(1, [("m48_patton", 12, 4), ("chaffee", 12, 2), ("aguner", 12, 6)], player=1, expa=30)
     m.add_support_convoy(2, [("centurion_mk7", 3, 2), ("amx_13_in", 3, 3), ("punjab_rifle", 3, 6)], player=0, expa=45)
+    m.add_support_convoy(3, [("m48_patton", 13, 3), ("chaffee", 13, 2), ("asmguner", 13, 6)], player=1, expa=30)
 
     m.groups = {
         10: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
         11: {"ai": ssm_tool.AI_TANK_GUARD, "zone1": 4, "zone2": 4},
         12: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+        13: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
     }
 
     sb = m.scripts
-    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 160) + sb.a_start_timer(2, 240) + sb.a_start_timer(3, 320))
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 130) + sb.a_start_timer(2, 210) + sb.a_start_timer(3, 290) + sb.a_start_timer(4, 150))
     # Surprise 1: When enemy enters Horseshoe Trap Zone 1 (or timer 1 fallback)
     sb.add(
         sb.c_or(sb.c_units_in_loc_player_gt(1, 1, 2), sb.c_timer(1)),
@@ -317,8 +344,32 @@ def build_india_2(base_unames, custom_ids, cat, tpl_players):
     )
     # Wave 2 Enemy + IAF air support unlocked
     sb.add(sb.c_timer(2), sb.a_phrase(3) + sb.a_send_reinf(1, 1, 2, 1, 0) + sb.a_phrase(4) + sb.a_add_planes(0, ssm_tool.PLANE_FIGHTER, 2))
+    # SW Flanking enemy armor column across South West Bridge
+    sb.add(sb.c_timer(4), sb.a_send_reinf(1, 3, 3, 1, 0))
     # Indian East Counterattack reinforcement
     sb.add(sb.c_timer(3), sb.a_send_reinf(0, 2, 0, 1, 0))
+
+    # Capturable Asal Uttar Field Hospital & Chima Armored Workshop
+    m.add_capturable_facility(
+        name="Asal Uttar Field Hospital",
+        tx=47, ty=67,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        unit_specs=[("punjab_rifle", 3), ("gurkha_kukri", 2), ("cmedic", 1)],
+        period_sec=75, first_delay_sec=20, max_alive=18, zone_radius=4, expa=40,
+        capture_text="The Asal Uttar Hospital is ours! Recovered Punjab & Gurkha soldiers will reinforce us.",
+        lost_text="We lost the Asal Uttar Field Hospital!",
+        spawn_text="Hospital Reinforcements: Recovered Punjab & Gurkha troops reporting!",
+    )
+    m.add_capturable_facility(
+        name="Chima Armored Workshop",
+        tx=66, ty=21,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        unit_specs=[("centurion_mk7", 1), ("rcl_jeep_106", 1)],
+        period_sec=95, first_delay_sec=25, max_alive=8, zone_radius=4, expa=50,
+        capture_text="Chima Repair Workshop is under our control! Centurions & RCL Jeeps will be repaired here.",
+        lost_text="We lost the Chima Armored Workshop!",
+        spawn_text="Chima Workshop: Repaired Centurion Mk.7 & 106mm RCL Jeep deployed!",
+    )
 
     add_standard_end_triggers(m, 5, 6, sb.c_units_of_player_lt(1, 3, utype=3))
     m.build_ssm(OUT_DIST / "India 2 - Asal Uttar 1965.ssm")
@@ -356,8 +407,9 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
         "Primary Objectives:\n"
         "1. Defend the Longewala dune post until Dawn breaks (6-minute countdown).\n"
         "2. At Dawn, coordinate IAF Hawker Hunter air strikes & AMX-13 counterattacks\n"
-        "   to destroy the enemy armored column.\n\n"
-        "Hint: Hold the elevated northwest ridge and focus RCL fire on lead tanks!"
+        "   to destroy the enemy armored column.\n"
+        "3. Defend the Longewala Aid Hospital (in post) & capture the North Desert Workshop.\n\n"
+        "Hint: Hold the northwest ridge, defend your Field Hospital, and send a squad to take the North Workshop!"
     )
 
     m.phrases = {
@@ -391,10 +443,12 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
     # Sparse defensive minefield south of post
     m.paint_minefield(34, 48, 58, 54, mine_type=1, density=0.35, seed=71)
 
-    # Enemy initial vanguard in far south
+    # Enemy initial vanguard in far south + small scout picket guarding North Workshop (64, 9)
     for x in [48, 58, 68, 78]:
         m.spawn_unit("type_59", x, 108, player=1, grp=10, direction=28, expa=25)
     m.spawn_squad(["rguner"] * 8 + ["rsmguner"] * 4 + ["rofficer"], 62, 112, player=1, grp=10, direction=28, expa=20)
+    m.spawn_unit("type_59", 68, 12, player=1, grp=13, direction=24, expa=25)
+    m.spawn_squad(["rsmguner"] * 4, 65, 13, player=1, grp=13, direction=24, expa=20)
 
     # Support waves
     m.add_support_convoy(0, [("type_59", 11, 4), ("sherman.lll", 11, 2), ("rguner", 11, 8)], player=1, expa=25)
@@ -405,6 +459,7 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
         10: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 2, "zone2": 1},
         11: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 3, "zone2": 1},
         12: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+        13: {"ai": ssm_tool.AI_TANK_GUARD, "zone1": 57, "zone2": 57},
     }
 
     sb = m.scripts
@@ -429,6 +484,29 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
     )
 
     add_standard_end_triggers(m, 5, 6, sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_of_player_lt(1, 3, utype=3)))
+
+    # Capturable Longewala Post Aid Hospital & Northern Mechanical Workshop
+    m.add_capturable_facility(
+        name="Longewala Field Hospital",
+        tx=38, ty=38,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        unit_specs=[("punjab_rifle", 3), ("rcl_jeep_106", 1), ("cmedic", 1)],
+        period_sec=75, first_delay_sec=20, max_alive=16, zone_radius=4, expa=45,
+        capture_text="Longewala Field Hospital operational! Wounded Punjab riflemen & RCL crews returning to duty.",
+        lost_text="Warning: Enemy armor inside the Longewala Aid Hospital!",
+        spawn_text="Longewala Hospital: Recovered Punjab Rifles & 106mm RCL team reporting!",
+    )
+    m.add_capturable_facility(
+        name="Northern Desert Workshop",
+        tx=64, ty=9,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        unit_specs=[("amx_13_in", 1), ("rcl_jeep_106", 1)],
+        period_sec=90, first_delay_sec=25, max_alive=8, zone_radius=4, expa=45,
+        capture_text="Northern Mechanical Workshop captured! Extra AMX-13 light tanks & RCL Jeeps will deploy here.",
+        lost_text="We lost the Northern Desert Workshop!",
+        spawn_text="Desert Workshop: Repaired AMX-13 tank & RCL Jeep rolled out!",
+    )
+
     m.build_ssm(OUT_DIST / "India 3 - Longewala 1971.ssm")
 
 
@@ -465,7 +543,8 @@ def build_israel_1(base_unames, custom_ids, cat, tpl_players):
         "Primary Objectives:\n"
         "1. Silence the Egyptian rear artillery batteries behind the central ridge.\n"
         "2. Clear the mine belts and capture the Umm-Katef crossroads.\n"
-        "3. Defeat the Egyptian armored counterattack from the southern desert."
+        "3. Defeat the Egyptian armored counterattack from the southern desert.\n"
+        "4. Capture the Negev Repair Workshop (NE) & Umm-Katef Field Hospital for ongoing reinforcements."
     )
 
     m.phrases = {
@@ -528,6 +607,28 @@ def build_israel_1(base_unames, custom_ids, cat, tpl_players):
     # 4:00 - Second IDF armor echelon arrives from East
     sb.add(sb.c_timer(2), sb.a_phrase(3) + sb.a_send_reinf(0, 1, 0, 2, 0))
 
+    # Capturable Sinai Oasis Hospital (Umm-Katef center) & Northern Negev Workshop
+    m.add_capturable_facility(
+        name="Umm-Katef Field Hospital",
+        tx=144, ty=115,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        unit_specs=[("esmguner", 3), ("asmguner", 2), ("bazooka", 1), ("cmedic", 1)],
+        period_sec=80, first_delay_sec=25, max_alive=18, zone_radius=4, expa=45,
+        capture_text="Umm-Katef Field Hospital is under IDF control! Recovered infantry & AT teams will join you.",
+        lost_text="We lost the Umm-Katef Field Hospital!",
+        spawn_text="Sinai Hospital: Recovered infantry & bazooka team ready for battle!",
+    )
+    m.add_capturable_facility(
+        name="Negev Forward Workshop",
+        tx=227, ty=30,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        unit_specs=[("super_sherman", 1), ("centurion_mk7", 1)],
+        period_sec=95, first_delay_sec=30, max_alive=8, zone_radius=5, expa=45,
+        capture_text="Forward Armor Workshop secured! Repaired Super Shermans & Centurions will roll out periodically.",
+        lost_text="We lost the Forward Armor Workshop!",
+        spawn_text="Armor Workshop: Repaired Super Sherman & Centurion Mk.7 deployed!",
+    )
+
     add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 4, utype=3))
     m.build_ssm(OUT_DIST / "Israel 1 - Abu-Ageila 1967.ssm")
 
@@ -580,8 +681,9 @@ def build_israel_2(base_unames, custom_ids, cat, tpl_players):
         "hundreds of Syrian T-55s surge across the valley floor.\n\n"
         "Primary Objectives:\n"
         "1. Hold the Northern Golan Ridge (Zones 1 & 2) until reserve armor arrives (6-min timer).\n"
-        "2. Protect your ammo supply trucks behind the ridge and destroy surviving Syrian tanks.\n\n"
-        "Hint: Use the gaps in the rocky ramparts carefully and keep your Sho't Kals supplied!"
+        "2. Protect your ammo supply trucks behind the ridge and destroy surviving Syrian tanks.\n"
+        "3. Hold Booster Ridge Field Hospital (West) & Hermonit Tank Workshop (East) for steady reinforcements.\n\n"
+        "Hint: Keep Sho't Kals supplied and hold the Field Hospital & Tank Workshop to replace battle losses!"
     )
 
     m.phrases = {
@@ -641,6 +743,29 @@ def build_israel_2(base_unames, custom_ids, cat, tpl_players):
     sb.add(sb.c_timer(3), sb.a_phrase(3) + sb.a_send_reinf(1, 1, 3, 2, 0))
     sb.add(sb.c_timer(4), sb.a_autosave() + sb.a_set_cell(0, 1) + sb.a_dialog(4) + sb.a_send_reinf(0, 3, 0, 3, 0))
 
+    # Capturable Golan Field Hospital (West Plateau) & Hermonit Tank Workshop (East)
+    m.add_capturable_facility(
+        name="Booster Ridge Field Hospital",
+        tx=26, ty=16,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        dom_id=323,
+        unit_specs=[("esmguner", 3), ("bazooka", 2), ("cmedic", 1)],
+        period_sec=75, first_delay_sec=25, max_alive=18, zone_radius=4, expa=50,
+        capture_text="Booster Ridge Hospital is ours! Recovered paratroops & bazooka teams will muster here.",
+        lost_text="We lost Booster Ridge Hospital!",
+        spawn_text="Golan Hospital: Recovered infantry & AT squad reporting!",
+    )
+    m.add_capturable_facility(
+        name="Hermonit Tank Workshop",
+        tx=86, ty=22,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        unit_specs=[("shot_kal", 1)],
+        period_sec=90, first_delay_sec=30, max_alive=6, zone_radius=4, expa=60,
+        capture_text="Hermonit Tank Workshop secured! Field mechanics are patching up extra Sho't Kal tanks.",
+        lost_text="We lost the Hermonit Tank Workshop!",
+        spawn_text="Tank Workshop: Repaired Sho't Kal Centurion returned to the ridge!",
+    )
+
     add_standard_end_triggers(m, 5, 6, sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_of_player_lt(1, 3, utype=3)))
     m.build_ssm(OUT_DIST / "Israel 2 - Valley of Tears 1973.ssm")
 
@@ -695,7 +820,8 @@ def build_eritrea_keren(base_unames, custom_ids, cat, tpl_players):
         "Primary Objectives:\n"
         "1. Capture Mount Sanchil (West trail) and Dologorodoc (East trail) to silence\n"
         "   Italian artillery overlooking the gorge.\n"
-        "2. Clear the mined Dongolaas Gorge and capture Keren Town in the North."
+        "2. Clear the mined Dongolaas Gorge and capture Keren Town in the North.\n"
+        "3. Hold the 4th Indian Field Hospital (South Base) & seize Dologorodoc Workshop (East Ridge)."
     )
 
     m.phrases = {
@@ -748,12 +874,36 @@ def build_eritrea_keren(base_unames, custom_ids, cat, tpl_players):
     }
 
     sb = m.scripts
-    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 210))
-    sb.add(sb.c_units_in_loc_player_gt(0, 2, 1), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 1, 2, 0))
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 210) + sb.a_start_timer(2, 115))
+    sb.add(sb.c_or(sb.c_units_in_loc_player_gt(0, 2, 1), sb.c_timer(2)), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 1, 2, 0))
     # Fletcher Force triggers when player reaches Zone 2 or Zone 3 or at 3:30
     sb.add(
         sb.c_or(sb.c_and(sb.c_units_in_loc_player_gt(0, 2, 2), sb.c_units_in_loc_player_gt(0, 3, 2)), sb.c_timer(1)),
         sb.a_autosave() + sb.a_dialog(2) + sb.a_send_reinf(0, 1, 0, 4, 0),
+    )
+
+    # Capturable 4th Indian Field Hospital (South Base) & Dologorodoc Ridge Workshop
+    m.add_capturable_facility(
+        name="4th Indian Field Hospital",
+        tx=54, ty=96,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        dom_id=323,
+        unit_specs=[("assam_rifles", 3), ("gurkha_kukri", 2), ("eminer", 1), ("cmedic", 1)],
+        period_sec=75, first_delay_sec=25, max_alive=18, zone_radius=4, expa=45,
+        capture_text="Indian Field Hospital operational! Wounded Assam & Gurkha soldiers are returning to the line.",
+        lost_text="We lost the 4th Indian Field Hospital!",
+        spawn_text="Keren Aid Hospital: Recovered Gurkha & Assam Rifles squad reporting!",
+    )
+    m.add_capturable_facility(
+        name="Dologorodoc Repair Workshop",
+        tx=100, ty=62,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        dom_id=448,
+        unit_specs=[("matilda", 1), ("daimler.mkl", 1)],
+        period_sec=95, first_delay_sec=30, max_alive=8, zone_radius=4, expa=50,
+        capture_text="Dologorodoc Workshop captured! Mechanics are recovering Matilda II & Daimler armor for the gorge push!",
+        lost_text="We lost Dologorodoc Workshop!",
+        spawn_text="Dologorodoc Workshop: Repaired Matilda II & Daimler deployed!",
     )
 
     add_standard_end_triggers(m, 3, 4, sb.c_and(sb.c_units_in_loc_player_gt(0, 4, 3), sb.c_units_of_player_lt(1, 4, utype=3)))
@@ -810,7 +960,8 @@ def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
         "Primary Objectives:\n"
         "1. Hold Fortress Bir Hakeim through all Axis mechanized waves (5-min defense).\n"
         "2. When breakout orders arrive, smash through to the Southwest extraction zone (Zone 2)\n"
-        "   with at least 6 surviving units (or annihilate all besiegers)."
+        "   with at least 6 surviving units (or annihilate all besiegers).\n"
+        "3. Defend the Fortress Field Hospital (West Bastion) & Armor Workshop (East Bastion)."
     )
 
     m.phrases = {
@@ -877,6 +1028,31 @@ def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
         sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_in_loc_player_gt(0, 2, 5)),
         sb.c_units_of_player_lt(1, 3, utype=3),
     )
+
+    # Capturable Bir Hakeim Fortress Hospital (West) & Desert Workshop (East)
+    m.add_capturable_facility(
+        name="Bir Hakeim Aid Hospital",
+        tx=54, ty=64,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        dom_id=323,
+        unit_specs=[("eguner", 4), ("esmguner", 2), ("cmedic", 1)],
+        period_sec=75, first_delay_sec=20, max_alive=18, zone_radius=4, expa=45,
+        capture_text="Bir Hakeim Field Hospital manned! Recovered Foreign Legionnaires will join your garrison.",
+        lost_text="Enemy breached Bir Hakeim Field Hospital!",
+        spawn_text="Fortress Hospital: Recovered Free French Legionnaires reporting for duty!",
+    )
+    m.add_capturable_facility(
+        name="Bir Hakeim Armor Workshop",
+        tx=74, ty=64,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        dom_id=448,
+        unit_specs=[("crusader", 1), ("universal.mkll", 1)],
+        period_sec=95, first_delay_sec=25, max_alive=8, zone_radius=4, expa=45,
+        capture_text="Fortress Workshop active! Repaired Crusaders & Carriers will deploy inside the perimeter.",
+        lost_text="Enemy overran the Fortress Workshop!",
+        spawn_text="Fortress Workshop: Repaired Crusader tank & Carrier rolled out!",
+    )
+
     add_standard_end_triggers(m, 5, 6, win_cond)
     m.build_ssm(OUT_DIST / "Libya 1942 - Bir Hakeim.ssm")
 
@@ -909,7 +1085,8 @@ def build_finland_raate(base_unames, custom_ids, cat, tpl_players):
         "to slice the column into isolated 'motti' pockets!\n\n"
         "Primary Objectives:\n"
         "1. Ambush the Raate Road at all 3 pockets (West, Haukila Center, East).\n"
-        "2. Destroy the immobilized Soviet tanks, artillery, and supply column.\n\n"
+        "2. Destroy the immobilized Soviet tanks, artillery, and supply column.\n"
+        "3. Capture & hold the Haukila Aid Cabin (North Crossroads) & West Motti Ski Depot (West Track).\n\n"
         "Hint: Vehicles cannot leave the snow-cleared roads; flank through the N/S forest trails!"
     )
 
@@ -962,6 +1139,30 @@ def build_finland_raate(base_unames, custom_ids, cat, tpl_players):
     sb.add(sb.c_timer(1), sb.a_phrase(2) + sb.a_send_reinf(1, 0, 1, 3, 0))
     sb.add(sb.c_timer(2), sb.a_autosave() + sb.a_phrase(3) + sb.a_send_reinf(0, 1, 0, 1, 0))
 
+    # Capturable Haukila Aid Cabin (Winter Scheme=1 dom_id=7) & West Ski Depot (dom_id=9)
+    m.add_capturable_facility(
+        name="Haukila Aid Cabin",
+        tx=64, ty=47,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        dom_id=7,
+        unit_specs=[("finn_ski_at", 3), ("sniper", 2), ("cmedic", 1)],
+        period_sec=75, first_delay_sec=25, max_alive=18, zone_radius=4, expa=55,
+        capture_text="Haukila Field Aid Cabin secured! Recovered Finnish Sissi ski hunters & snipers will muster here.",
+        lost_text="We lost the Haukila Aid Cabin!",
+        spawn_text="Haukila Aid Cabin: Fresh Finnish Sissi ski hunters ready for ambush!",
+    )
+    m.add_capturable_facility(
+        name="West Motti Supply Cabin",
+        tx=27, ty=48,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        dom_id=9,
+        unit_specs=[("t-26", 1), ("dsmguner", 3)],
+        period_sec=95, first_delay_sec=30, max_alive=8, zone_radius=4, expa=50,
+        capture_text="West Motti Supply Depot captured! Captured Soviet T-26 light tanks & SMG squads are ours!",
+        lost_text="We lost the West Motti Supply Depot!",
+        spawn_text="Ski Supply Depot: Captured T-26 light tank & SMG patrol deployed!",
+    )
+
     add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 3, utype=3))
     m.build_ssm(OUT_DIST / "Finland 1940 - Raate Road.ssm")
 
@@ -996,7 +1197,8 @@ def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
         "Primary Objectives:\n"
         "1. Hold the central Changsha urban core (Zone 1) until the flanking armies\n"
         "   arrive behind the Japanese advance.\n"
-        "2. Encircle and destroy the trapped Japanese 11th Army columns."
+        "2. Encircle and destroy the trapped Japanese 11th Army columns.\n"
+        "3. Defend the Changsha West Hospital & South Arsenal Garage for continuous reinforcements."
     )
 
     m.phrases = {
@@ -1009,12 +1211,12 @@ def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
 
     m.zones.paint_circle(1, 80, 162, 18)   # Changsha SW walled city core (verified West continent)
     m.zones.paint_circle(2, 78, 58, 16)    # NW Town highway approach
-    m.zones.paint_circle(3, 186, 198, 16)  # SE Japanese staging across South Bridge
+    m.zones.paint_circle(3, 34, 42, 14)    # NW Japanese Staging Grounds (connected West bank)
 
     m.set_flag(0, 26, 26, owner=16)    # NW flanking Chinese army
     m.set_flag(1, 26, 224, owner=16)   # SW flanking Chinese army
     m.set_flag(2, 92, 22, owner=1)     # North Japanese pressure
-    m.set_flag(3, 224, 224, owner=1)   # SE Japanese wave (crosses South Bridge)
+    m.set_flag(3, 36, 94, owner=1)     # West Riverbank Japanese flank wave
 
     # Player 10th Corps inside SW Changsha walled city (80, 162)
     m.spawn_squad(["china_10corps"] * 12 + ["rhmg"] * 4 + ["rats"] * 4 + ["rofficer"] * 2 + ["eminer"] * 2 + ["cmedic"], 80, 162, player=0, grp=1, expa=45)
@@ -1028,8 +1230,8 @@ def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
 
     m.paint_minefield(68, 140, 96, 146, mine_type=1, density=0.25, seed=1942)
 
-    # Japanese 11th Army spearheads pushing from NW highway & SE South Bridge
-    for (jx, jy, gid, d) in [(78, 58, 10, 16), (176, 206, 11, 24)]:
+    # Japanese 11th Army spearheads pushing from NW highway & Western Staging Road (connected West bank)
+    for (jx, jy, gid, d) in [(78, 58, 10, 16), (34, 42, 11, 16)]:
         m.spawn_unit("2597.chi-kha", jx, jy, player=1, grp=gid, direction=d, expa=25)
         m.spawn_unit("type3.chi-noo", jx + 4, jy + 3, player=1, grp=gid, direction=d, expa=25)
         m.spawn_unit("75mount", jx - 3, jy + 4, player=1, grp=gid, direction=d)
@@ -1050,6 +1252,28 @@ def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
     sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 120) + sb.a_start_timer(2, 210))
     sb.add(sb.c_or(sb.c_units_in_loc_player_gt(1, 1, 2), sb.c_timer(1)), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 2, 1, 0))
     sb.add(sb.c_timer(2), sb.a_autosave() + sb.a_dialog(2) + sb.a_send_reinf(0, 1, 0, 1, 0) + sb.a_send_reinf(0, 2, 1, 1, 0))
+
+    # Capturable Changsha West Field Hospital & South Arsenal Garage
+    m.add_capturable_facility(
+        name="Changsha West Hospital",
+        tx=13, ty=155,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        unit_specs=[("china_10corps", 5), ("rhmg", 1), ("cmedic", 1)],
+        period_sec=75, first_delay_sec=25, max_alive=20, zone_radius=5, expa=45,
+        capture_text="Changsha Field Hospital secured! Recovered 10th Corps defenders are rallying to the city!",
+        lost_text="We lost the Changsha West Field Hospital!",
+        spawn_text="Changsha Hospital: Recovered 10th Corps riflemen & MG team ready!",
+    )
+    m.add_capturable_facility(
+        name="Changsha South Garage",
+        tx=31, ty=228,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        unit_specs=[("t-26", 1), ("rats", 2)],
+        period_sec=95, first_delay_sec=30, max_alive=8, zone_radius=5, expa=45,
+        capture_text="South Arsenal Garage captured! Repaired T-26 light tanks & AT rifles are rolling out.",
+        lost_text="We lost the South Arsenal Garage!",
+        spawn_text="Arsenal Garage: Repaired T-26 tank & AT rifle team deployed!",
+    )
 
     add_standard_end_triggers(m, 3, 4, sb.c_units_of_player_lt(1, 4, utype=3))
     m.build_ssm(OUT_DIST / "China 1942 - Changsha.ssm")
@@ -1085,7 +1309,8 @@ def build_milne_bay(base_unames, custom_ids, cat, tpl_players):
         "landing from the eastern coast, then counterattack with the 18th Brigade!\n\n"
         "Primary Objectives:\n"
         "1. Repel the Japanese night banzai assault on Airstrip No. 3.\n"
-        "2. Counterattack east with 18th Brigade reinforcements and clear the coast."
+        "2. Counterattack east with 18th Brigade reinforcements and clear the coast.\n"
+        "3. Hold Gili-Gili Airstrip Hospital & West Road Workshop to replace infantry & Stuart losses."
     )
 
     m.phrases = {
@@ -1136,6 +1361,30 @@ def build_milne_bay(base_unames, custom_ids, cat, tpl_players):
     sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 1, 1, 0))
     sb.add(sb.c_timer(2), sb.a_phrase(2) + sb.a_send_planes(0, ssm_tool.PLANE_FIGHTER, 2, 2, 0))
     sb.add(sb.c_timer(3), sb.a_autosave() + sb.a_dialog(3) + sb.a_send_reinf(0, 1, 0, 2, 0))
+
+    # Capturable Gili-Gili Aid Hospital (Pacific dom_id=324) & Milne Bay Road Workshop (dom_id=448)
+    m.add_capturable_facility(
+        name="Gili-Gili Aid Hospital",
+        tx=64, ty=124,
+        zone_id=56, flag_id=10, cell_id=60, timer_id=60, grp_id=80,
+        dom_id=324,
+        unit_specs=[("aif_jungle", 4), ("piat", 2), ("cmedic", 1)],
+        period_sec=75, first_delay_sec=25, max_alive=18, zone_radius=4, expa=45,
+        capture_text="Gili-Gili Field Hospital active! Recovered Australian Diggers & PIAT teams will bolster Airstrip No. 3.",
+        lost_text="We lost Gili-Gili Field Hospital!",
+        spawn_text="Milne Bay Hospital: Recovered AIF Jungle Infantry & PIAT team reporting!",
+    )
+    m.add_capturable_facility(
+        name="Milne Bay Repair Workshop",
+        tx=44, ty=146,
+        zone_id=57, flag_id=11, cell_id=62, timer_id=62, grp_id=81,
+        dom_id=448,
+        unit_specs=[("stuart", 1), ("universal.mkll", 1)],
+        period_sec=95, first_delay_sec=30, max_alive=8, zone_radius=4, expa=50,
+        capture_text="Milne Bay Repair Workshop secured! Mechanics are returning M3 Stuarts & Carriers to duty.",
+        lost_text="We lost the Milne Bay Repair Workshop!",
+        spawn_text="Milne Bay Workshop: Repaired M3 Stuart & Universal Carrier deployed!",
+    )
 
     add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 4, utype=3))
     m.build_ssm(OUT_DIST / "New Guinea 1942 - Milne Bay.ssm")

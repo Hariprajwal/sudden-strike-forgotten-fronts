@@ -4,6 +4,7 @@ validate_missions.py — Rigorous QA validation suite for all 10 custom .ssm mis
 and mod_desc.sue / mod_lng.sue archives.
 """
 
+from collections import deque
 import struct
 import sys
 import unittest
@@ -213,21 +214,64 @@ class TestForgottenFrontsPack(unittest.TestCase):
                 painted_zones = set(ch["I-ZONES"]) - {0}
                 flags_pos = {}
                 for fi in range(26):
-                    fx, fy, _, _, _ = struct.unpack_from("<5i", ch["I-FLAGS"], fi * 20)
+                    fx, fy, _, _, fo = struct.unpack_from("<5i", ch["I-FLAGS"], fi * 20)
                     if fx >= 0 and fy >= 0:
-                        flags_pos[fi] = (fx, fy)
+                        flags_pos[fi] = (fx, fy, fo)
                         f_obs = struct.unpack_from("<H", obs, (fy * w + fx) * 2)[0]
                         f_fl = struct.unpack_from("<I", fl_chunk, (fy * w + fx) * 4)[0]
                         self.assertEqual(f_obs, 15, f"{p.name}: flag {fi} on impassable tile ({fx},{fy}) obs={f_obs}")
                         self.assertNotEqual(f_fl & 0x0FF0, 0x06F0, f"{p.name}: flag {fi} on water ({fx},{fy})")
 
+                # Verify capturable Hospital (zone 56, flag 10) & Workshop (zone 57, flag 11)
+                zones_bytes = ch["I-ZONES"]
+                for fid_fac, zid_fac in ((10, 56), (11, 57)):
+                    self.assertIn(zid_fac, painted_zones, f"{p.name}: missing facility zone {zid_fac}")
+                    self.assertIn(fid_fac, flags_pos, f"{p.name}: missing facility flag {fid_fac}")
+                    fx, fy, fo = flags_pos[fid_fac]
+                    self.assertEqual(fo, 1, f"{p.name}: facility flag {fid_fac} should use interior owner=1 (got {fo})")
+                    self.assertEqual(zones_bytes[fy * w + fx], zid_fac, f"{p.name}: facility flag {fid_fac} not inside zone {zid_fac}")
+
+                # Bridge-aware BFS reachability from Player 0 start units to all Player 1 units and facilities
+                p0_starts = [(u.x // 32, u.y // 32) for u in units if u.player == 0]
+                p1_starts = [(u.x // 32, u.y // 32) for u in units if u.player == 1]
+                self.assertGreater(len(p0_starts), 0, f"{p.name}: no player 0 units")
+                self.assertGreater(len(p1_starts), 0, f"{p.name}: no player 1 units")
+                vis = bytearray(w * h)
+                bfs_q = deque()
+                for sx, sy in p0_starts:
+                    sidx = sy * w + sx
+                    if not vis[sidx]:
+                        vis[sidx] = 1
+                        bfs_q.append((sx, sy))
+                while bfs_q:
+                    bx, by = bfs_q.popleft()
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, ny = bx + dx, by + dy
+                        if 0 <= nx < w and 0 <= ny < h:
+                            nidx = ny * w + nx
+                            if vis[nidx]:
+                                continue
+                            no = struct.unpack_from("<H", obs, nidx * 2)[0]
+                            nf = struct.unpack_from("<I", fl_chunk, nidx * 4)[0]
+                            if no == 3840 or (nf & 0x0FF0) == 0x06F0:
+                                continue
+                            if no == 15 or (nf & 0x0FF0) == 0x00F0:
+                                vis[nidx] = 1
+                                bfs_q.append((nx, ny))
+                unreachable_p1 = [(tx, ty) for tx, ty in p1_starts if not vis[ty * w + tx]]
+                self.assertEqual(unreachable_p1, [], f"{p.name}: unreachable enemy units from P0: {unreachable_p1[:5]}")
+                for fid_fac in (10, 11):
+                    fx, fy, _ = flags_pos[fid_fac]
+                    self.assertTrue(vis[fy * w + fx], f"{p.name}: facility flag {fid_fac}@({fx},{fy}) unreachable from P0")
+
                 # Validate I-SCRIPTS CAOF structure & references
                 isc = ch["I-SCRIPTS"]
                 scnt = struct.unpack_from("<I", isc, 0)[0]
-                self.assertGreaterEqual(scnt, 5)
+                self.assertGreaterEqual(scnt, 10)
                 spos = 4
                 has_victory = False
                 has_defeat = False
+                repeating_fac_zones = set()
                 for _ in range(scnt):
                     blen = struct.unpack_from("<I", isc, spos)[0]
                     blk = isc[spos + 4 : spos + 4 + blen]
@@ -235,6 +279,7 @@ class TestForgottenFrontsPack(unittest.TestCase):
                     self.assertEqual(blk[:4], b"CAOF")
                     toks = [struct.unpack_from("<I", blk, k)[0] for k in range(4, len(blk), 4)]
                     self.assertEqual(toks[-1], 0x7FFFFFFF)
+                    self.assertIn(ssm_tool.OP_ETC, toks, f"{p.name}: trigger missing OP_ETC")
                     # Check phrase/srfs/tm references
                     for ti, t in enumerate(toks):
                         if t == ssm_tool.OP_TM and ti >= 1:
@@ -253,6 +298,8 @@ class TestForgottenFrontsPack(unittest.TestCase):
                             self.assertGreater(len(supp[blk_idx]), 0, f"{p.name}: empty srfs block {blk_idx}")
                             self.assertIn(flag_id, flags_pos, f"{p.name}: missing flag {flag_id}")
                             self.assertIn(zone_id, painted_zones, f"{p.name}: unpainted zone {zone_id}")
+                            if ssm_tool.OP_NOOP_11 not in toks and zone_id in (56, 57):
+                                repeating_fac_zones.add(zone_id)
                         elif t in (ssm_tool.OP_UPL, ssm_tool.OP_UGL) and ti >= 1:
                             zone_id = toks[ti - 1] & 0x7FFFFFFF
                             self.assertIn(zone_id, painted_zones, f"{p.name}: unpainted loc {zone_id}")
@@ -262,6 +309,7 @@ class TestForgottenFrontsPack(unittest.TestCase):
                             self.assertIn(up_utype, (1, 3, 9, 11, 15), f"{p.name}: invalid OP_UP utype={up_utype}")
                             self.assertIn(up_player, (0, 1, 2, 3), f"{p.name}: invalid OP_UP player={up_player}")
                 self.assertEqual(spos, len(isc))
+                self.assertEqual(repeating_fac_zones, {56, 57}, f"{p.name}: missing repeating facility SRFS triggers: {repeating_fac_zones}")
                 self.assertTrue(has_victory, f"{p.name}: missing Victory script")
                 self.assertTrue(has_defeat, f"{p.name}: missing Defeat script")
 

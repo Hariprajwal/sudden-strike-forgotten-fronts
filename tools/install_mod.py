@@ -98,15 +98,21 @@ def install(game_dir: Path) -> None:
     else:
         print(f"{ini_path} already configured")
 
-    # 3. Copy mod archives
+    # 3. Copy mod archives (skip if byte-for-byte identical, e.g. while unchanged)
     for src in (MOD_DESC_SRC, MOD_LNG_SRC):
         dst = game_dir / src.name
+        if dst.is_file() and dst.read_bytes() == src.read_bytes():
+            print(f"Up-to-date archive -> {dst} ({dst.stat().st_size:,} bytes)")
+            continue
         shutil.copy2(src, dst)
         print(f"Installed archive -> {dst} ({dst.stat().st_size:,} bytes)")
 
     # 4. Copy single missions
     for ssm in ssm_files:
         dst = single_dir / ssm.name
+        if dst.is_file() and dst.read_bytes() == ssm.read_bytes():
+            print(f"Up-to-date mission -> {dst} ({dst.stat().st_size:,} bytes)")
+            continue
         shutil.copy2(ssm, dst)
         print(f"Installed mission -> {dst} ({dst.stat().st_size:,} bytes)")
 

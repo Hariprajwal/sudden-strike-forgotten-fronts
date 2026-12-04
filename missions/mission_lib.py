@@ -126,6 +126,7 @@ class MissionAssembler:
         self.mines = bytearray(self.w * self.h)
         self.scripts = ssm_tool.ScriptBuilder()
         self._occupied: set[Tuple[int, int]] = set()
+        self.facilities: List[dict] = []
 
     def is_passable(self, tx: int, ty: int) -> bool:
         if tx < 3 or ty < 3 or tx >= self.w - 3 or ty >= self.h - 3:
@@ -264,6 +265,166 @@ class MissionAssembler:
         ssm_tool.clear_obstacles_rect(self.terrain, ptx - 1, pty - 1, ptx + 1, pty + 1)
         self.flags[flag_id] = (ptx, pty, owner)
         return ptx, pty
+
+    def next_free_support_block(self) -> int:
+        """Return the lowest unused I-SUPPORT block index (0..63)."""
+        for idx, blk in enumerate(self.support):
+            if not blk:
+                return idx
+        raise RuntimeError("No free I-SUPPORT block slots remaining (all 64 used)")
+
+    def alloc_phrase(self, text: str, start_from: int = 40) -> int:
+        """Store a radio phrase in an unused I-PHRASE2 slot and return its index."""
+        idx = max(start_from, (max(self.phrases) + 1) if self.phrases else start_from)
+        while idx in self.phrases:
+            idx += 1
+        if idx >= 100:
+            # Fallback: pack into earliest unused slot >= 0
+            for candidate in range(100):
+                if candidate not in self.phrases:
+                    idx = candidate
+                    break
+            else:
+                raise RuntimeError("No free I-PHRASE2 slots remaining (0..99 all used)")
+        self.phrases[idx] = text
+        return idx
+
+    def find_dry_door_tile(self, tx: int, ty: int, max_radius: int = 6) -> Tuple[int, int]:
+        """Find a dry passable yard tile just outside a building center (tx, ty)."""
+        for r in range(2, max_radius + 1):
+            for dy in range(-r, r + 1):
+                for dx in range(-r, r + 1):
+                    if max(abs(dx), abs(dy)) != r:
+                        continue
+                    nx = max(3, min(self.w - 4, tx + dx))
+                    ny = max(3, min(self.h - 4, ty + dy))
+                    if self.is_passable(nx, ny):
+                        return nx, ny
+        return self.find_passable(tx, ty, max_radius=max(max_radius, 12), allow_occupied=True)
+
+    def place_dom_building(self, tx: int, ty: int, dom_id: int, clear_r: int = 3) -> None:
+        """
+        Place a verified scheme-appropriate DOM building visual in P-OBJECTS and clear
+        surrounding land obstacles (never touching water tiles).
+        """
+        ptx, pty = self.find_passable(tx, ty, max_radius=8, allow_occupied=True)
+        ssm_tool.clear_obstacles_rect(self.terrain, ptx - clear_r, pty - clear_r, ptx + clear_r, pty + clear_r)
+        ssm_tool.add_terrain_objects(self.terrain, [(ptx * 32, pty * 32, 6, dom_id, 0)])
+
+    def add_capturable_facility(
+        self,
+        *,
+        name: str,
+        tx: int,
+        ty: int,
+        zone_id: int,
+        flag_id: int,
+        cell_id: int,
+        timer_id: int,
+        grp_id: int,
+        unit_specs: Sequence[Tuple[str, int]],
+        capture_text: str,
+        lost_text: str,
+        spawn_text: str,
+        period_sec: int = 85,
+        first_delay_sec: int = 25,
+        max_alive: int = 16,
+        zone_radius: int = 5,
+        expa: int = 40,
+        dom_id: Optional[int] = None,
+        include_ammo_truck: Optional[str] = None,
+    ) -> dict:
+        """
+        Wire a genuine Sudden Strike: Resource War capturable Hospital or Workshop/Factory.
+
+        Matches stock SSRW missions (OneProblem.ssm / tutorial.ssm):
+        - Paints a capture perimeter zone around (tx, ty)
+        - Places an interior spawn flag (owner=1) on an open dry yard tile inside the zone
+        - Adds a periodic I-SUPPORT block under player=0 direct control (group=grp_id)
+        - Compiles a repeating (once=False) CELL + SPER/STRT/STPT + UPL + UG + SRFS
+          state machine so holding or recapturing the facility yields troops or repaired armor.
+        """
+        if flag_id in self.flags:
+            raise ValueError(f"Facility flag_id={flag_id} already in use")
+        if dom_id is not None:
+            self.place_dom_building(tx, ty, dom_id, clear_r=max(3, zone_radius - 1))
+
+        # Paint capture zone around the facility yard without touching deep water
+        r = max(3, zone_radius)
+        for y in range(max(2, ty - r), min(self.h - 2, ty + r + 1)):
+            for x in range(max(2, tx - r), min(self.w - 2, tx + r + 1)):
+                if (x - tx) ** 2 + (y - ty) ** 2 <= r * r:
+                    idx = y * self.w + x
+                    obs = struct.unpack_from("<H", self.terrain["P-OBSTACLES"], idx * 2)[0]
+                    fl = struct.unpack_from("<I", self.terrain["P-FLAGS"], idx * 4)[0]
+                    if obs != 3840 and (fl & 0x0FF0) != 0x06F0:
+                        self.zones.paint_rect(zone_id, x, y, x, y)
+
+        fx, fy = self.find_dry_door_tile(tx, ty, max_radius=max(3, r - 1))
+        # Ensure flag stays inside the facility capture zone
+        self.zones.paint_rect(zone_id, max(2, fx - 1), max(2, fy - 1), min(self.w - 3, fx + 1), min(self.h - 3, fy + 1))
+        self.set_flag(flag_id, fx, fy, owner=1)
+
+        block_idx = self.next_free_support_block()
+        self.add_support_convoy(
+            block_idx,
+            [(uid, grp_id, cnt) for uid, cnt in unit_specs],
+            player=0,
+            expa=expa,
+            include_ammo_truck=include_ammo_truck,
+        )
+
+        p_cap = self.alloc_phrase(capture_text)
+        p_lost = self.alloc_phrase(lost_text)
+        p_spawn = self.alloc_phrase(spawn_text)
+
+        sb = self.scripts
+        sb.add(sb.c_mist(), sb.a_set_cell(cell_id, 0), once=True)
+
+        # Capture when player >= 1 unit inside zone & 0 enemy units contesting (repeats whenever lost & retaken)
+        cap_cond = sb.c_and(
+            sb.c_cell_eq(cell_id, 0),
+            sb.c_and(
+                sb.c_units_in_loc_player_gt(0, zone_id, 0),
+                sb.c_not(sb.c_units_in_loc_player_gt(1, zone_id, 0)),
+            ),
+        )
+        cap_act = (
+            sb.a_set_cell(cell_id, 2)
+            + sb.a_phrase(p_cap)
+            + sb.a_set_timer_period(timer_id, period_sec)
+            + sb.a_start_timer(timer_id, first_delay_sec)
+        )
+        sb.add(cap_cond, cap_act, once=False)
+
+        # Enemy incursion or loss pauses production and resets state to 0
+        lost_cond = sb.c_and(sb.c_cell_eq(cell_id, 2), sb.c_units_in_loc_player_gt(1, zone_id, 0))
+        lost_act = sb.a_stop_timer(timer_id) + sb.a_set_cell(cell_id, 0) + sb.a_phrase(p_lost)
+        sb.add(lost_cond, lost_act, once=False)
+
+        # Periodic production while controlled and garrison group is under pop cap
+        prod_cond = sb.c_and(
+            sb.c_and(sb.c_timer(timer_id), sb.c_cell_eq(cell_id, 2)),
+            sb.c_units_in_group_lt(grp_id, max_alive, utype=3),
+        )
+        prod_act = sb.a_send_reinf(0, block_idx, flag_id, zone_id, 0) + sb.a_phrase(p_spawn)
+        sb.add(prod_cond, prod_act, once=False)
+
+        info = {
+            "name": name,
+            "tx": tx,
+            "ty": ty,
+            "flag_id": flag_id,
+            "flag_xy": (fx, fy),
+            "zone_id": zone_id,
+            "cell_id": cell_id,
+            "timer_id": timer_id,
+            "grp_id": grp_id,
+            "block_idx": block_idx,
+            "dom_id": dom_id,
+        }
+        self.facilities.append(info)
+        return info
 
     def paint_minefield(self, x0: int, y0: int, x1: int, y1: int, mine_type: int = 1, density: float = 0.35, seed: int = 42) -> None:
         rng = random.Random(seed)

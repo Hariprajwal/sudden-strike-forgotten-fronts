@@ -61,6 +61,26 @@ class TestSsmTool(unittest.TestCase):
         self.assertEqual([t & 0x7FFFFFFF for t in up_toks[:-1]], [3, 0, ssm_tool.CMP_LT, 1])
         self.assertEqual(up_toks[-1], ssm_tool.OP_UP)
 
+        # Regression check: once=True emits OP_ETC + OP_NOOP_11; once=False emits OP_ETC without OP_NOOP_11
+        sb_rep = ssm_tool.ScriptBuilder()
+        sb_rep.add(sb_rep.c_timer(60), sb_rep.a_send_reinf(0, 4, 10, 56, 0), once=False)
+        rep_raw = sb_rep.to_bytes()
+        rep_len = struct.unpack_from("<I", rep_raw, 4)[0]
+        rep_toks = [struct.unpack_from("<I", rep_raw[8 : 8 + rep_len], k)[0] for k in range(4, rep_len, 4)]
+        self.assertIn(ssm_tool.OP_ETC, rep_toks)
+        self.assertNotIn(ssm_tool.OP_NOOP_11, rep_toks)
+
+        ug_toks = sb_rep.c_units_in_group_lt(80, 16, utype=3)
+        self.assertEqual([t & 0x7FFFFFFF for t in ug_toks[:-1]], [3, 80, ssm_tool.CMP_LT, 16])
+        self.assertEqual(ug_toks[-1], ssm_tool.OP_UG)
+
+    def test_add_terrain_objects_dom_record(self):
+        t = {"P-OBJECTS": b""}
+        ssm_tool.add_terrain_objects(t, [(320, 640, 6, 324, 0)])
+        self.assertEqual(len(t["P-OBJECTS"]), 10)
+        x, y, layer, u6, hp, hp_hi, obj_id = struct.unpack("<HHBBBBH", t["P-OBJECTS"])
+        self.assertEqual((x, y, layer, u6, hp, hp_hi, obj_id), (320, 640, 6, 0, 179, 0, 324))
+
     def test_clear_obstacles_preserves_water(self):
         w, h = 8, 8
         obs = bytearray(struct.pack(f"<{w*h}H", *([15] * (w * h))))
