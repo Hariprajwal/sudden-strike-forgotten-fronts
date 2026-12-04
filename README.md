@@ -14,6 +14,9 @@ Designed so **any player can download the ZIP and play immediately** with one cl
 - **Tiny Download Size:** Entire repository is **~1.78 MB unpacked (~1.5 MB GitHub ZIP)**.
 - **Safe & Reversible Install:** Automatic `sudtest.ini.bak` backup, non-destructive layered `mod_*.sue` archives, and 1-click uninstall.
 
+<img width="1280" height="960" alt="WhatsApp Image 2026-12-05 at 1 12 50 AM" src="https://github.com/user-attachments/assets/6589ef8c-7b1e-47a9-b884-ec9b4d1381d8" />
+
+
 ---
 
 ## Quick Start for Players (Download ZIP & Play)
