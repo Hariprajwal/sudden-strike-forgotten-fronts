@@ -68,6 +68,26 @@ def load_unit_catalog() -> Dict[str, UnitSpec]:
     return cat
 
 
+_ASCII_TRANS = str.maketrans(
+    {
+        "\u2014": " - ",
+        "\u2013": "-",
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u2026": "...",
+    }
+)
+
+
+def to_engine_ascii(text: str) -> str:
+    """Normalize text to strict 7-bit ASCII because n2Menu AcquireUnicode halts on >=0x80 bytes."""
+    cleaned = text.translate(_ASCII_TRANS)
+    cleaned.encode("ascii")
+    return cleaned
+
+
 class MissionAssembler:
     """High-level builder for a single Sudden Strike: Resource War .ssm mission."""
 
@@ -252,9 +272,11 @@ class MissionAssembler:
             self.terrain["P-RHOMBS"], self.terrain["P-OBSTACLES"], self.w, self.h, self.scheme
         )
         chunks = dict(self.terrain)
+        clean_briefing = to_engine_ascii(self.briefing)
+        clean_phrases = {k: to_engine_ascii(v) for k, v in self.phrases.items()}
         chunks["I-DESC"] = (
-            self.briefing.replace("\n", "\r\n").replace("\r\r\n", "\r\n")
-        ).encode("cp1252", errors="replace")
+            clean_briefing.replace("\n", "\r\n").replace("\r\r\n", "\r\n")
+        ).encode("ascii")
         chunks["I-UNAMES"] = ssm_tool.serialize_unames(self.unames)
         chunks["I-UNITS"] = ssm_tool.serialize_units(self.units, self.uid_map)
         chunks["I-SUPPORT"] = ssm_tool.serialize_support(self.support, self.uid_map)
@@ -262,7 +284,7 @@ class MissionAssembler:
         chunks["I-GROUPS"] = ssm_tool.build_groups_chunk(self.groups)
         chunks["I-ZONES"] = self.zones.to_bytes()
         chunks["I-MINES"] = bytes(self.mines)
-        chunks["I-PHRASE2"] = ssm_tool.build_phrases_chunk(self.phrases, 100)
+        chunks["I-PHRASE2"] = ssm_tool.build_phrases_chunk(clean_phrases, 100)
         chunks["I-FLAGS"] = ssm_tool.build_flags_chunk(self.flags)
         chunks["I-OBJECTS"] = ssm_tool.build_objects_chunk(self.objects)
         chunks["I-WOOFERS"] = b"\x00\x00\x00\x00"

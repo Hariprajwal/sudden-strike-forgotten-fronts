@@ -110,7 +110,7 @@ def pack_dict(files: Dict[str, bytes], out_path: Path, chunk_size: int = DEFAULT
     offsets_raw = struct.pack(f"<{len(offsets)}I", *offsets) if offsets else b""
 
     desc_items = make_desc(items_raw, len(item_records), 20)
-    desc_names = make_desc(bytes(names_blob), len(names_blob), 1)
+    desc_names = make_desc(bytes(names_blob), 1, len(names_blob))
     desc_offsets = make_desc(offsets_raw, len(offsets), 4)
 
     header = struct.pack("<4sI", FZFS_MAGIC, len(body))

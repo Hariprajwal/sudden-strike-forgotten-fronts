@@ -38,6 +38,22 @@ class TestForgottenFrontsPack(unittest.TestCase):
 
         cls.mod_desc = sue_tool.extract_all(MOD_DESC_SUE)
         cls.mod_lng = sue_tool.extract_all(MOD_LNG_SUE)
+        if "UNITS\\UNITS" in cls.mod_desc:
+            cls.units_registry = {
+                parts[1].lower()
+                for ln in cls.mod_desc["UNITS\\UNITS"].decode("cp1252").splitlines()
+                if len(parts := ln.split()) >= 2
+            }
+        else:
+            cls.units_registry = set()
+        if "AVIA\\AVIA" in cls.mod_desc:
+            cls.avia_registry = {
+                parts[1].lower()
+                for ln in cls.mod_desc["AVIA\\AVIA"].decode("cp1252").splitlines()
+                if len(parts := ln.split()) >= 2
+            }
+        else:
+            cls.avia_registry = set()
 
     def test_exact_10_missions_exist(self):
         names = [p.name for p in self.ssm_files]
@@ -47,13 +63,19 @@ class TestForgottenFrontsPack(unittest.TestCase):
         self.assertIn("India 3 - Longewala 1971.ssm", names)
 
     def test_mod_archives_integrity(self):
+        self.assertIn("UNITS\\UNITS", self.mod_desc)
+        self.assertIn("AVIA\\AVIA", self.mod_desc)
         for uid, _, _, _ in build_mod.CUSTOM_UNIT_SPECS:
             self.assertIn(f"UNITS\\{uid}", self.mod_desc)
+            self.assertIn(uid.lower(), self.units_registry, f"{uid} missing from UNITS\\UNITS")
         self.assertIn("AVIA\\iaf_hunter", self.mod_desc)
+        self.assertIn("iaf_hunter", self.avia_registry, "iaf_hunter missing from AVIA\\AVIA")
         self.assertIn("desc.lng", self.mod_lng)
         desc_lng_txt = self.mod_lng["desc.lng"].decode("cp1252")
         for uid, _, disp, _ in build_mod.CUSTOM_UNIT_SPECS:
-            self.assertIn(f"UNIT_{uid.upper()}_NAME\t{disp}", desc_lng_txt)
+            entry = f"UNIT_{uid.upper()}_NAME\t{disp}"
+            self.assertIn(entry, desc_lng_txt)
+            self.assertTrue(all(ord(ch) < 128 for ch in entry), f"Non-ASCII in desc.lng: {entry}")
 
     def test_every_mission_binary_and_gameplay_integrity(self):
         for p in self.ssm_files:
@@ -75,11 +97,17 @@ class TestForgottenFrontsPack(unittest.TestCase):
                 self.assertEqual(len(ch["I-GROUPS"]), 2900)
                 self.assertEqual(len(ch["I-PLAYERS"]), 1592)
                 self.assertEqual(len(ch["I-MISXINF"]), 392)
-                self.assertGreater(len(ch["I-DESC"]), 80)
+                self.assertGreater(len(ch["I-DESC"]), 150)
+                self.assertTrue(
+                    all(b < 128 for b in ch["I-DESC"]),
+                    f"{p.name}: I-DESC contains >=0x80 bytes that halt n2Menu AcquireUnicode",
+                )
 
                 unames = ssm_tool.parse_unames(ch["I-UNAMES"])
                 self.assertEqual(len(unames), 345)
                 uid_map = {nm: i for i, nm in enumerate(unames) if nm}
+                for nm in uid_map:
+                    self.assertIn(nm.lower(), self.units_registry, f"{p.name}: {nm} missing from UNITS\\UNITS")
 
                 units = ssm_tool.parse_units(ch["I-UNITS"], unames)
                 self.assertGreater(len(units), 20, "Mission has too few units")
@@ -107,9 +135,24 @@ class TestForgottenFrontsPack(unittest.TestCase):
                     self.assertNotIn((u.x, u.y), seen_coords, f"{p.name}: stacked unit at ({u.x},{u.y})")
                     seen_coords.add((u.x, u.y))
 
-                # Check I-SUPPORT
+                # Check I-SUPPORT, aviation slots, & descent/cargo unit IDs in I-PLAYERS
                 supp = ssm_tool.parse_support(ch["I-SUPPORT"], unames)
                 self.assertEqual(len(supp), 64)
+                pl_raw = ch["I-PLAYERS"]
+                pl_cnt = struct.unpack_from("<I", pl_raw, 0)[0]
+                for pi in range(pl_cnt):
+                    p_off = 4 + pi * 397
+                    for slot_i in range(5):
+                        av_off = p_off + 37 + slot_i * 44
+                        raw_av = pl_raw[av_off : av_off + 32].split(b"\x00", 1)[0].decode("ascii", errors="replace").strip()
+                        if raw_av:
+                            self.assertIn(raw_av.lower(), self.avia_registry, f"{p.name}: player[{pi}] plane {raw_av} missing from AVIA\\AVIA")
+                    for grp_off in (257, 327):
+                        for si in range(4):
+                            so = p_off + grp_off + 2 + si * 16
+                            uid_s = pl_raw[so : so + 16].split(b"\x00", 1)[0].decode("ascii", errors="replace").strip()
+                            if uid_s:
+                                self.assertIn(uid_s.lower(), self.units_registry, f"{p.name}: player[{pi}] drop unit {uid_s} missing from UNITS\\UNITS")
 
                 # Parse phrases
                 ip2 = ch["I-PHRASE2"]
@@ -119,7 +162,12 @@ class TestForgottenFrontsPack(unittest.TestCase):
                 for idx in range(p2_cnt):
                     _fl, plen = struct.unpack_from("<II", ip2, pos)
                     pos += 8
-                    phrases[idx] = ip2[pos : pos + plen].rstrip(b"\x00").decode("cp1252", errors="replace")
+                    raw_p = ip2[pos : pos + plen].rstrip(b"\x00")
+                    self.assertTrue(
+                        all(b < 128 for b in raw_p),
+                        f"{p.name}: phrase[{idx}] contains >=0x80 byte",
+                    )
+                    phrases[idx] = raw_p.decode("ascii")
                     pos += plen
 
                 # Painted zones set

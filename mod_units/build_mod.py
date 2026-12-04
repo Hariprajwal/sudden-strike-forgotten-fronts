@@ -335,9 +335,28 @@ def build_all() -> List[str]:
     custom_ids: List[str] = []
     lng_additions: List[str] = []
 
+    # Parse stock UNITS\UNITS so every custom unit keeps its exact engine class (Guner/Tank/Apc/Plane/etc.)
+    stock_units_registry = desc_items["UNITS\\UNITS"].decode("cp1252", errors="replace").splitlines()
+    stock_class_by_id: Dict[str, str] = {}
+    for ln in stock_units_registry:
+        parts = ln.split()
+        if len(parts) >= 2:
+            stock_class_by_id[parts[1].lower()] = parts[0]
+
+    units_registry_out = list(stock_units_registry)
+    existing_unit_ids = set(stock_class_by_id.keys())
+
     for uid, base_key, disp_name, overrides in CUSTOM_UNIT_SPECS:
         if base_key not in desc_items:
             raise KeyError(f"Base unit template {base_key} not found in desc_common.sue")
+        base_id = base_key.split("\\", 1)[1].lower()
+        unit_cls = stock_class_by_id.get(base_id)
+        if not unit_cls:
+            raise KeyError(f"Base unit {base_id} missing from stock UNITS\\UNITS registry")
+        if uid.lower() not in existing_unit_ids:
+            units_registry_out.append(f"{unit_cls} {uid}")
+            existing_unit_ids.add(uid.lower())
+
         base_txt = desc_items[base_key].decode("cp1252", errors="replace")
         patched = patch_desc_text(base_txt, uid, disp_name, overrides)
         rel = f"UNITS\\{uid}"
@@ -348,7 +367,12 @@ def build_all() -> List[str]:
         custom_ids.append(uid)
         lng_additions.append(f"UNIT_{uid.upper()}_NAME\t{disp_name}")
 
-    # Clone AVIA\spitfire.mk-xvl -> AVIA\iaf_hunter for jet-speed Hawker Hunter ground attack
+    # Register all custom units in overridden UNITS\UNITS master list (read by n2Game_Dll.dll at startup)
+    units_reg_raw = ("\r\n".join(units_registry_out) + "\r\n").encode("cp1252")
+    mod_desc_files["UNITS\\UNITS"] = units_reg_raw
+    (OUT_SRC_DESC / "UNITS" / "UNITS").write_bytes(units_reg_raw)
+
+    # Clone AVIA\spitfire.mk-xvl -> AVIA\iaf_hunter and register in AVIA\AVIA
     if "AVIA\\spitfire.mk-xvl" in desc_items:
         avia_base = desc_items["AVIA\\spitfire.mk-xvl"].decode("cp1252", errors="replace")
         avia_patched = patch_desc_text(
@@ -373,6 +397,13 @@ def build_all() -> List[str]:
         avia_raw = avia_clean.encode("cp1252", errors="replace")
         mod_desc_files["AVIA\\iaf_hunter"] = avia_raw
         (OUT_SRC_DESC / "AVIA" / "iaf_hunter").write_bytes(avia_raw)
+
+        stock_avia_registry = desc_items["AVIA\\AVIA"].decode("cp1252", errors="replace").splitlines()
+        if not any(ln.split()[-1].lower() == "iaf_hunter" for ln in stock_avia_registry if ln.strip()):
+            stock_avia_registry.append("Interceptor iaf_hunter")
+        avia_reg_raw = ("\r\n".join(stock_avia_registry) + "\r\n").encode("cp1252")
+        mod_desc_files["AVIA\\AVIA"] = avia_reg_raw
+        (OUT_SRC_DESC / "AVIA" / "AVIA").write_bytes(avia_reg_raw)
 
     # Build full desc.lng for mod_lng.sue (preserving all original 831 lines + our 16 custom names)
     orig_desc_lng = lng_items["desc.lng"].decode("cp1252", errors="replace").rstrip("\r\n")

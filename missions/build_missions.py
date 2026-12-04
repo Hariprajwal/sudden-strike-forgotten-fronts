@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_missions.py — Build all 10 historical Forgotten Fronts single-player missions (.ssm)
+build_missions.py - Build all 10 historical Forgotten Fronts single-player missions (.ssm)
 into missions/dist/ for Sudden Strike: Resource War.
 """
 
@@ -94,7 +94,7 @@ def add_standard_end_triggers(
 
 
 # ===========================================================================
-# 1. INDIA 1 — Kohima: The Tennis Court (1944)
+# 1. INDIA 1 - Kohima: The Tennis Court (1944)
 # ===========================================================================
 def build_india_1(base_unames, custom_ids, cat, tpl_players):
     terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "mplay" / "(2x2) Jungles.smm")
@@ -126,7 +126,7 @@ def build_india_1(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "INDIA 1 — KOHIMA: THE TENNIS COURT (April - May 1944)\n"
+        "INDIA 1 - KOHIMA: THE TENNIS COURT (April - May 1944)\n"
         "Operation U-Go: The Japanese 31st Division has cut off the Dimapur-Imphal road.\n"
         "Your outnumbered garrison of Assam Rifles, Gurkhas, and British defenders holds\n"
         "Garrison Hill and the Deputy Commissioner's Tennis Court.\n\n"
@@ -208,13 +208,13 @@ def build_india_1(base_unames, custom_ids, cat, tpl_players):
 
     sb = m.scripts
     sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 75) + sb.a_start_timer(2, 140) + sb.a_start_timer(3, 220) + sb.a_start_timer(4, 310))
-    # 1:15 — First flank assault
+    # 1:15 - First flank assault
     sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_set_ai(10, ssm_tool.AI_SOLD_FOLLOW, 1, 1) + sb.a_set_ai(11, ssm_tool.AI_SOLD_FOLLOW, 1, 1) + sb.a_send_reinf(1, 0, 1, 2, 0))
-    # 2:20 — C-47 supply drop over Garrison Hill
+    # 2:20 - C-47 supply drop over Garrison Hill
     sb.add(sb.c_timer(2), sb.a_phrase(2) + sb.a_send_planes(0, ssm_tool.PLANE_SUPPLY, 2, 1, 0))
-    # 3:40 — Armor + Mountain Gun counterattack
+    # 3:40 - Armor + Mountain Gun counterattack
     sb.add(sb.c_timer(3), sb.a_phrase(3) + sb.a_send_reinf(1, 1, 2, 1, 0))
-    # 5:10 — 5th Indian Division M3 Grants + Gurkha relief!
+    # 5:10 - 5th Indian Division M3 Grants + Gurkha relief!
     sb.add(sb.c_timer(4), sb.a_autosave() + sb.a_camera(5) + sb.a_dialog(4) + sb.a_send_reinf(0, 2, 0, 5, 0))
 
     add_standard_end_triggers(m, 5, 6, sb.c_units_of_player_lt(1, 4))
@@ -222,7 +222,7 @@ def build_india_1(base_unames, custom_ids, cat, tpl_players):
 
 
 # ===========================================================================
-# 2. INDIA 2 — Asal Uttar: Patton Nagar (1965)
+# 2. INDIA 2 - Asal Uttar: Patton Nagar (1965)
 # ===========================================================================
 def build_india_2(base_unames, custom_ids, cat, tpl_players):
     terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "mplay" / "(2x2) Two Rivers.smm")
@@ -243,7 +243,7 @@ def build_india_2(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "INDIA 2 — ASAL UTTAR: 'PATTON NAGAR' (8 - 10 September 1965)\n"
+        "INDIA 2 - ASAL UTTAR: 'PATTON NAGAR' (8 - 10 September 1965)\n"
         "Khem Karan Sector, Punjab: Outnumbered Indian Centurions, AMX-13s, and\n"
         "106mm RCL Jeeps must lure the heavy M48 Pattons across the canal bridges\n"
         "into a U-shaped ambush inside the flooded sugarcane fields!\n\n"
@@ -251,12 +251,12 @@ def build_india_2(base_unames, custom_ids, cat, tpl_players):
         "1. Lure the enemy armored spearhead into the central Horseshoe Trap.\n"
         "2. Ambush the column with concealed 106mm RCL Jeeps & Centurion crossfire.\n"
         "3. Destroy the enemy armored regiments and recapture the western crossing.\n\n"
-        "Hint: Keep 106mm RCL Jeeps behind cover—their HEAT rounds shred Pattons at close range!"
+        "Hint: Keep 106mm RCL Jeeps behind cover - their HEAT rounds shred Pattons at close range!"
     )
 
     m.phrases = {
         0: "ASAL UTTAR, SEPT 1965: Pakistani M48 Pattons are rolling east across the canal! Prepare your U-shaped ambush in the center!",
-        1: "THEY TOOK THE BAIT! Canal sluices breached—water is flooding the fields! Ambush teams, OPEN FIRE!",
+        1: "THEY TOOK THE BAIT! Canal sluices breached - water is flooding the fields! Ambush teams, OPEN FIRE!",
         2: "CQMH ABDUL HAMID'S RCL JEEP TEAM & CENTURION FLANKERS UNLEASHED FROM THE SUGARCANE!",
         3: "ENEMY RESERVE WAVE: Additional Pattons and Chaffees crossing from the Northwest!",
         4: "IAF HAWKER HUNTERS CLEARED FOR CLOSE AIR SUPPORT!",
@@ -329,7 +329,7 @@ def build_india_2(base_unames, custom_ids, cat, tpl_players):
 
 
 # ===========================================================================
-# 3. INDIA 3 — Longewala: Hold Until Dawn (1971)
+# 3. INDIA 3 - Longewala: Hold Until Dawn (1971)
 # ===========================================================================
 def build_india_3(base_unames, custom_ids, cat, tpl_players):
     terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "single" / "Desert.ssm")
@@ -353,7 +353,7 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "INDIA 3 — LONGEWALA: HOLD UNTIL DAWN (4 - 7 December 1971)\n"
+        "INDIA 3 - LONGEWALA: HOLD UNTIL DAWN (4 - 7 December 1971)\n"
         "Thar Desert, Rajasthan: Major Kuldip Singh Chandpuri's lone company of\n"
         "23rd Punjab (~120 men) with a jeep-mounted 106mm RCL gun and mortars\n"
         "must stall an entire Pakistani Type-59 & Sherman armored regiment until dawn!\n\n"
@@ -367,7 +367,7 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
     m.phrases = {
         0: "LONGEWALA POST, NIGHT OF 4 DEC 1971: Enemy armor is advancing in the dark! Hold this dune until Dawn brings the IAF Hunters!",
         1: "ENEMY PROBE! Type-59 tanks spotted approaching from the South dunes!",
-        2: "DECOY WIRE WORKED! The enemy mistook our hasty wire for a dense minefield and halted—pound them with mortars!",
+        2: "DECOY WIRE WORKED! The enemy mistook our hasty wire for a dense minefield and halted - pound them with mortars!",
         3: "FLANKING ALERT: Enemy armor attempting an eastern sweep around the post!",
         4: "DAWN BREAKS! IAF HAWKER HUNTERS ROARING OUT OF JAISALMER + AMX-13 RELIEF ARRIVING!",
         5: "VICTORY AT LONGEWALA! The Thar Desert is littered with burning enemy armor!",
@@ -437,7 +437,7 @@ def build_india_3(base_unames, custom_ids, cat, tpl_players):
 
 
 # ===========================================================================
-# 4. ISRAEL 1 — Abu-Ageila: Night Combined Arms (1967)
+# 4. ISRAEL 1 - Abu-Ageila: Night Combined Arms (1967)
 # ===========================================================================
 def build_israel_1(base_unames, custom_ids, cat, tpl_players):
     terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "single" / "DesertEndeavour.ssm")
@@ -462,7 +462,7 @@ def build_israel_1(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "ISRAEL 1 — ABU-AGEILA: NIGHT COMBINED ARMS (5 - 6 June 1967)\n"
+        "ISRAEL 1 - ABU-AGEILA: NIGHT COMBINED ARMS (5 - 6 June 1967)\n"
         "Sinai Peninsula: Break the heavily fortified Umm-Katef / Abu-Ageila defensive\n"
         "complex using Maj. Gen. Sharon's synchronized combined-arms doctrine:\n"
         "helicopter paratroops hitting rear artillery, sappers clearing mines, and\n"
@@ -526,11 +526,11 @@ def build_israel_1(base_unames, custom_ids, cat, tpl_players):
 
     sb = m.scripts
     sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 75) + sb.a_start_timer(2, 240))
-    # 1:15 — Paratroop drop over Zone 3!
+    # 1:15 - Paratroop drop over Zone 3!
     sb.add(sb.c_timer(1), sb.a_camera(3) + sb.a_phrase(1) + sb.a_send_planes(0, ssm_tool.PLANE_TRANSPORT, 2, 3, 0))
     # When player reaches central Zone 2 -> Egyptian armored counterattack from South
     sb.add(sb.c_units_in_loc_player_gt(0, 2, 2), sb.a_autosave() + sb.a_phrase(2) + sb.a_send_reinf(1, 0, 1, 2, 0))
-    # 4:00 — Second IDF armor echelon arrives from East
+    # 4:00 - Second IDF armor echelon arrives from East
     sb.add(sb.c_timer(2), sb.a_phrase(3) + sb.a_send_reinf(0, 1, 0, 2, 0))
 
     add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 4))
@@ -538,7 +538,7 @@ def build_israel_1(base_unames, custom_ids, cat, tpl_players):
 
 
 # ===========================================================================
-# 5. ISRAEL 2 — Valley of Tears: Golan Stand (1973)
+# 5. ISRAEL 2 - Valley of Tears: Golan Stand (1973)
 # ===========================================================================
 def build_israel_2(base_unames, custom_ids, cat, tpl_players):
     # Custom-sculpted 128x128 Golan volcanic ridge + anti-tank ditch + southern tank valley
@@ -568,7 +568,7 @@ def build_israel_2(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "ISRAEL 2 — VALLEY OF TEARS (6 - 9 October 1973)\n"
+        "ISRAEL 2 - VALLEY OF TEARS (6 - 9 October 1973)\n"
         "Golan Heights: Lt. Col. Avigdor Kahalani's outnumbered Centurion 'Sho't Kal'\n"
         "tanks hold the northern volcanic ramparts above an anti-tank ditch while\n"
         "hundreds of Syrian T-55s surge across the valley floor.\n\n"
@@ -583,7 +583,7 @@ def build_israel_2(base_unames, custom_ids, cat, tpl_players):
         1: "WAVE 1: Syrian T-55 regiments advancing on both the West and East crossing gaps!",
         2: "AMMUNITION CONVOY: Supply trucks and repair crews racing up the northern ridge road!",
         3: "CRITICAL PUSH: Enemy Syrian T-55s and artillery pressing hard against the ridge line!",
-        4: "RESERVES ARRIVED! Fresh Sho't Kal and Super Sherman tanks hitting the Syrian flank—counterattack!",
+        4: "RESERVES ARRIVED! Fresh Sho't Kal and Super Sherman tanks hitting the Syrian flank - counterattack!",
         5: "VICTORY AT THE VALLEY OF TEARS! The northern Golan line held against impossible odds!",
         6: "DEFEAT: The Syrian armored spearhead broke through the Golan Ridge.",
     }
@@ -640,7 +640,7 @@ def build_israel_2(base_unames, custom_ids, cat, tpl_players):
 
 
 # ===========================================================================
-# 6. ERITREA 1941 — Battle of Keren: Dongolaas Gorge
+# 6. ERITREA 1941 - Battle of Keren: Dongolaas Gorge
 # ===========================================================================
 def build_eritrea_keren(base_unames, custom_ids, cat, tpl_players):
     terrain = mission_lib.create_desert_terrain(
@@ -670,7 +670,7 @@ def build_eritrea_keren(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "ERITREA 1941 — BATTLE OF KEREN: DONGOLAAS GORGE (Feb - Mar 1941)\n"
+        "ERITREA 1941 - BATTLE OF KEREN: DONGOLAAS GORGE (Feb - Mar 1941)\n"
         "East Africa: The 4th ('Red Eagles') and 5th ('Ball of Fire') Indian Divisions\n"
         "must storm the granite ridges flanking Dongolaas Gorge while sappers clear\n"
         "the mined rockfall bottleneck so Matilda II tanks ('Fletcher Force') can burst\n"
@@ -684,7 +684,7 @@ def build_eritrea_keren(base_unames, custom_ids, cat, tpl_players):
     m.phrases = {
         0: "DONGOLAAS GORGE, MARCH 1941: The gorge is mined and covered by Alpini & Savoy Grenadiers on the ridges! Send Indian infantry up the side trails and sappers into the pass!",
         1: "SAVOY GRENADIERS COUNTERATTACK! Italian reserves rushing down from Mount Sanchil!",
-        2: "GORGE CLEARED — FLETCHER FORCE UNLEASHED! Matilda II tanks and Daimler armored cars charging through the Dongolaas Gorge!",
+        2: "GORGE CLEARED - FLETCHER FORCE UNLEASHED! Matilda II tanks and Daimler armored cars charging through the Dongolaas Gorge!",
         3: "KEREN HAS FALLEN! Italian East Africa's main fortress is broken!",
         4: "DEFEAT: The 4th & 5th Indian Divisions were halted before Keren.",
     }
@@ -744,7 +744,7 @@ def build_eritrea_keren(base_unames, custom_ids, cat, tpl_players):
 
 
 # ===========================================================================
-# 7. LIBYA 1942 — Fortress Bir Hakeim (Free French)
+# 7. LIBYA 1942 - Fortress Bir Hakeim (Free French)
 # ===========================================================================
 def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
     terrain = mission_lib.create_desert_terrain(
@@ -772,7 +772,7 @@ def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "LIBYA 1942 — FORTRESS BIR HAKEIM (27 May - 11 June 1942)\n"
+        "LIBYA 1942 - FORTRESS BIR HAKEIM (27 May - 11 June 1942)\n"
         "Libyan Desert: General Koenig's 4,000 Free French Legionnaires, Pacific\n"
         "and African Colonial troops hold a lonely octagonal fort against Rommel's\n"
         "Afrika Korps and Stuka dive-bombers.\n\n"
@@ -785,9 +785,9 @@ def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
     m.phrases = {
         0: "BIR HAKEIM, MAY 1942: Rommel's Panzers are closing from every direction! Hold the desert fort and protect your ammo trucks!",
         1: "AXIS PROBE: German Panzer IIIs and Italian armor probing from North & East!",
-        2: "AIR RAID SIREN: Stuka dive-bombers inbound! Man the Bofors AA guns—RAF Hurricanes scrambled!",
+        2: "AIR RAID SIREN: Stuka dive-bombers inbound! Man the Bofors AA guns - RAF Hurricanes scrambled!",
         3: "DESERT RESUPPLY: British Crusader tanks & supply trucks fighting in from the Southeast!",
-        4: "BREAKOUT ORDER: 8th Army has regrouped! Break out Southwest to Zone 2—or crush every last Panzer!",
+        4: "BREAKOUT ORDER: 8th Army has regrouped! Break out Southwest to Zone 2 - or crush every last Panzer!",
         5: "VIVE LA FRANCE! The Free French garrison broke out of Bir Hakeim with honor!",
         6: "DEFEAT: Fortress Bir Hakeim has been overrun.",
     }
@@ -851,7 +851,7 @@ def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
 
 
 # ===========================================================================
-# 8. FINLAND 1940 — Raate Road: The Motti Trap (Winter Scheme=1)
+# 8. FINLAND 1940 - Raate Road: The Motti Trap (Winter Scheme=1)
 # ===========================================================================
 def build_finland_raate(base_unames, custom_ids, cat, tpl_players):
     terrain = mission_lib.create_winter_terrain(GAME_DIR / "maps" / "single" / "Desert.ssm", size=128, seed=1940)
@@ -871,7 +871,7 @@ def build_finland_raate(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "FINLAND 1940 — BATTLE OF THE RAATE ROAD (1 - 7 January 1940)\n"
+        "FINLAND 1940 - BATTLE OF THE RAATE ROAD (1 - 7 January 1940)\n"
         "Winter War, Suomussalmi: At -40C, the road-bound Soviet 44th Division\n"
         "stretches down the narrow forest track. Your outnumbered Finnish ski troops\n"
         "and Sissi AT hunters can maneuver through the parallel forest ski trails\n"
@@ -936,7 +936,7 @@ def build_finland_raate(base_unames, custom_ids, cat, tpl_players):
 
 
 # ===========================================================================
-# 9. CHINA 1942 — Third Battle of Changsha: Magnetic Warfare
+# 9. CHINA 1942 - Third Battle of Changsha: Magnetic Warfare
 # ===========================================================================
 def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
     terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "mplay" / "(2x2) Cross.smm")
@@ -958,7 +958,7 @@ def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "CHINA 1942 — THIRD BATTLE OF CHANGSHA (24 Dec 1941 - 15 Jan 1942)\n"
+        "CHINA 1942 - THIRD BATTLE OF CHANGSHA (24 Dec 1941 - 15 Jan 1942)\n"
         "Hunan Province: Using General Xue Yue's 'Magnetic Warfare', the 10th Corps\n"
         "fortifies Changsha's central river crossroads while drawing the Japanese\n"
         "11th Army deep into an urban trap before flanking armies snap it shut!\n\n"
@@ -969,7 +969,7 @@ def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.phrases = {
-        0: "CHANGSHA, JAN 1942: General Xue Yue's orders—hold the central urban core! Let the Japanese overextend across the rivers into our trap!",
+        0: "CHANGSHA, JAN 1942: General Xue Yue's orders - hold the central urban core! Let the Japanese overextend across the rivers into our trap!",
         1: "THE ENEMY IS INSIDE THE CITY PERIMETER! Hold every street block until the flanking armies close the horseshoe!",
         2: "HORSESHOE CLOSED! Flanking Chinese armies with armor and AT guns are cutting off the Japanese retreat from the North and West!",
         3: "VICTORY AT CHANGSHA! The first major Allied victory in Asia after Pearl Harbor!",
@@ -1025,7 +1025,7 @@ def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
 
 
 # ===========================================================================
-# 10. NEW GUINEA 1942 — Milne Bay: Mud & Kittyhawks
+# 10. NEW GUINEA 1942 - Milne Bay: Mud & Kittyhawks
 # ===========================================================================
 def build_milne_bay(base_unames, custom_ids, cat, tpl_players):
     terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "single" / "BigLanding.ssm")
@@ -1048,7 +1048,7 @@ def build_milne_bay(base_unames, custom_ids, cat, tpl_players):
     )
 
     m.briefing = (
-        "NEW GUINEA 1942 — BATTLE OF MILNE BAY (25 Aug - 7 Sept 1942)\n"
+        "NEW GUINEA 1942 - BATTLE OF MILNE BAY (25 Aug - 7 Sept 1942)\n"
         "Papua New Guinea: Defend the muddy coastal airstrips against Imperial\n"
         "Japanese Special Naval Landing Forces (SNLF) and Type 95 Ha-Go light tanks\n"
         "landing from the eastern coast, then counterattack with the 18th Brigade!\n\n"
@@ -1061,7 +1061,7 @@ def build_milne_bay(base_unames, custom_ids, cat, tpl_players):
         0: "MILNE BAY, AUG 1942: Japanese SNLF marines and Ha-Go tanks have landed on the eastern beaches! Hold Airstrip No. 3!",
         1: "BANZAI CHARGE! Japanese marines and Type 95 Ha-Go light tanks rushing Airstrip No. 3 in the mud!",
         2: "RAAF KITTYHAWKS SCRAMBLED! Air support strafing the eastern landing barges!",
-        3: "18TH BRIGADE ARRIVED! Veteran Australian Diggers & Stuart tanks joining the counterattack—push to the beaches!",
+        3: "18TH BRIGADE ARRIVED! Veteran Australian Diggers & Stuart tanks joining the counterattack - push to the beaches!",
         4: "VICTORY AT MILNE BAY! The first undisputed land defeat of the Japanese Army in WWII!",
         5: "DEFEAT: The Milne Bay airstrips have been lost.",
     }
