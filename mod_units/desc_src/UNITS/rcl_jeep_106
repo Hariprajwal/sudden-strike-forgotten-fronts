@@ -1,0 +1,127 @@
+-mass	7.5
+-size	3960	2440	2240
+-armouring	30	14	14
+-primaryweapon	2 pdr. OQF	40	50	0.921	848
+-secondaryweapon	BESA	7.62
+-ammo	100	0
+-speed	81
+-crew	3
+-loadstock	0
+-chassis	Wheel
+-nation	British
+-year	1941
+-firearmtype	TANK_P
+name $UNIT_RCL_JEEP_106_NAME
+file Daimler_mk_I
+dieexplosion dead_tank
+removeexplosion dead_remove
+watertrace tankonwater
+*picture Daimler_mk_I-.pck Daimler_mk_I-.col
+permanentanimask 1
+shortname 106mm RCL
+refuel 2 0.75
+health 145
+radius 9
+*name 106mm RCL Anti-Tank Jeep
+walkonground 1
+walkonwater 0
+walkonshallows 1
+canbepara 0
+*nationtype british apc
+scoretype car
+camouflage british
+native british
+doubletrace 1
+engine track
+idlesnd_move carb_move 0.25 perm 0 0
+idlesnd_idle carb_standby 0.25 perm 0 0
+mech 1
+scandelay 60
+ammo1 24
+canattackpoint 1
+dirboomtype tank
+radboomtype tank
+movesmoke engine_1
+seltype transport
+targettype lighttank
+crew_unit etankist
+crew_number 3
+attackcrew 1
+crew_ver 0.36
+crewcanbehealed 0
+movecrew 1
+moralemax 32768
+moralenoattack -15360
+moralerage 21845
+moraleresist 6144
+moralerndmove -19456
+movedamagehp 50
+canmovebackward 1
+movespeed 2.85 3.60
+backmovespeed 1.45 1.80
+turndelay 2 1
+fuelmax 385
+sight 11 12
+havepricep veryheavy heavy medium handy light weightless
+pricepspeed veryheavy 0.44
+pricepspeed heavy 0.57
+pricepspeed medium 0.62
+pricepspeed handy 0.71
+pricepspeed light 0.75
+pricepspeed weightless 1
+gunshotwait 4
+gunturndelay 1
+shot1_sound bazooka 0.4 perm 0 1
+shot1_endburstsound none 0.3 perm 0 1
+shot1_animation shot320bdsm
+shot1_animat gsmoke
+shot1_delay 0 0
+shot1_damage 410 460
+shot1_range 570 630
+shot1_accuracy 28 24
+shot1_deadzone 40 40
+shot1_expa 40 0
+shot1_speed 32 32
+shot1_useammo 1 1
+shot1_reloadtime 145 110
+shot1_burstshots 1 1
+shot1_burstreloadtime 145 110
+reload1 9 4
+shot1_id pierce8-10k
+armor EXPLOSIVE 36 37 16 17 16 17
+armor PIERCE 30 31 14 14 14 14
+armor TRANSPIERCE 30 31 14 14 14 14
+armor MINE 42 44 19 20 19 20
+armor FIRE 6 6 2 2 2 2
+armor MACHINE 256 256 168 176 168 176
+armor SNIPER 256 256 256 256 256 256
+armor ABJECTIVE 256 256 256 256 256 256
+armor AIR 256 256 256 256 256 256
+protection EXPLOSIVE 36 37 18 19 18 19
+protection PIERCE 29 30 14 15 14 15
+protection TRANSPIERCE 20 21 10 10 10 10
+protection MINE 36 37 18 19 18 19
+protection FIRE 0 0 0 0 0 0
+protection MACHINE 177 185 89 93 89 93
+protection SNIPER 256 256 256 256 256 256
+protection ABJECTIVE 244 255 123 128 123 128
+protection AIR 256 256 256 256 256 256
+attackpref APC 255
+attackpref BOAT 243
+attackpref BUILDING -1
+attackpref CAR 250
+attackpref CRUISER 1
+attackpref GUN 255
+attackpref HEAVYTANK 58
+attackpref LIGHTTANK 252
+attackpref MAN 251
+attackpref MEDTANK 254
+attackpref SMALLGEAR 255
+attackpref SOFT 255
+attackpref TRAIN 92
+attackpref TURRET 165
+expa_loosehp 0 0
+scorevalue 110
+selector 16
+repair 6 0.19
+soundtype transport

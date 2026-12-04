@@ -1,0 +1,148 @@
+-mass	18.4
+-size	5490	2950	2770
+-armouring	25	25	19
+-primaryweapon	M2	75	28.5	6.79	619
+-secondaryweapon	2xM1919A4 MG	7.62
+-ammo	48	3750
+-speed	54
+-crew	4
+-loadstock	4
+-chassis	Track
+-nation	American
+-year	1943
+-firearmtype	TANK_P
+name $UNIT_AMX_13_IN_NAME
+file CHAFFI
+marchenabled 1
+dieexplosion dead_tank
+removeexplosion dead_remove
+watertrace tankonwater
+*picture CHAFFI-.pck CHAFFI-.col
+permanentanimask 1
+bonus_sight 4 4
+shortname AMX-13
+refuel 5 1.84
+health 500
+radius 14
+*name AMX-13 Light Tank
+walkonground 1
+walkonwater 0
+walkonshallows 1
+canbepara 0
+*nationtype american tank
+scoretype tank
+camouflage american
+native american
+doubletrace 1
+engine track
+idlesnd_move light_move 0.25 perm 0 0
+idlesnd_idle small_idle 0.25 perm 0 0
+mech 1
+scandelay 110
+ammo1 60
+canattackpoint 1
+ammo2 3750
+soundtype tank
+soldonarmor aonarmor
+stock 4
+passcanfire 0
+bonus_shotdeadzone 0
+bonus_shotrange 0
+crew_unit atankist
+crew_number 4
+attackcrew 2
+crew_ver 0.56
+crewcanbehealed 0
+movecrew 1
+moralemax 32768
+moralenoattack -16384
+moralerage 21845
+moraleresist 8192
+moralerndmove -20480
+movedamagehp 130
+canmovebackward 1
+movespeed 1.85 2.35
+backmovespeed 0.79 1.03
+turndelay 5 4
+fuelmax 549
+selector 16
+seltype lighttank
+targettype lighttank
+expa_loosehp 0 0
+davirange auto auto
+marchsightbonus 3
+sight 3 4
+drivervis 9 47
+gunnervis 12 25
+shot1_sound gunshot 0.3 perm 0 1
+shot1_endburstsound none 0.3 perm 0 1
+shot1_animation shot320bd
+shot1_animat gsmoke
+shot1_delay 0 0
+shot1_damage 220 245
+shot1_range 635 695
+shot1_accuracy 60 54
+shot1_deadzone 70 70
+shot1_expa 75 0
+shot1_speed 32 32
+shot1_useammo 1 1
+shot1_reloadtime 95 75
+shot1_burstshots 1 1
+shot1_burstreloadtime 180 135
+reload1 67 7.5
+shot1_id pierce4-5k
+gunshotwait 7
+gunturndelay 5
+shot2_sound mg_heavy 0.3 perm 0 1
+shot2_endburstsound none 0.3 perm 0 1
+shot2_id man_machine
+shot2_animation shot_32m
+shot2_animat none
+shot2_delay 0 0
+shot2_damage 68 76
+shot2_range 607 667
+shot2_accuracy 76 68
+shot2_deadzone 8 8
+shot2_expa 7 0
+shot2_speed 48 48
+shot2_useammo 2 2
+shot2_reloadtime 2 2
+shot2_burstshots 8 8
+shot2_burstreloadtime 15 11
+reload2 2 0.76
+armor EXPLOSIVE 30 31 30 31 22 23
+armor PIERCE 25 26 25 26 19 19
+armor TRANSPIERCE 25 26 25 26 19 19
+armor MINE 35 36 35 36 26 27
+armor FIRE 5 5 5 5 3 3
+armor MACHINE 256 256 256 256 256 256
+armor SNIPER 256 256 256 256 256 256
+armor ABJECTIVE 256 256 256 256 256 256
+armor AIR 256 256 256 256 256 256
+protection EXPLOSIVE 30 32 30 32 24 25
+protection PIERCE 24 26 24 26 19 20
+protection TRANSPIERCE 17 18 17 18 13 14
+protection MINE 30 32 30 32 24 25
+protection FIRE 0 0 0 0 0 0
+protection MACHINE 150 157 150 157 117 122
+protection SNIPER 256 256 256 256 256 256
+protection ABJECTIVE 207 216 207 216 161 169
+protection AIR 256 256 256 256 256 256
+attackpref APC 255
+attackpref BOAT 243
+attackpref BUILDING -1
+attackpref CAR 250
+attackpref CRUISER 1
+attackpref GUN 255
+attackpref HEAVYTANK 137
+attackpref LIGHTTANK 252
+attackpref MAN 251
+attackpref MEDTANK 254
+attackpref SMALLGEAR 255
+attackpref SOFT 255
+attackpref TRAIN 231
+attackpref TURRET 253
+scorevalue 540
+repair 12 0.39
+dirboomtype tank
+radboomtype tank

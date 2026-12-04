@@ -1,0 +1,99 @@
+-mass	17.3
+-primaryweapon	PTRD-41	14.5		0.064	1012
+-ammo	12	2
+-chassis	biped
+-nation	Russian
+-year	1941
+-firearmtype	ATR
+name $UNIT_FINN_SKI_AT_NAME
+file RAtg
+icon 6
+watertrace walkonwater
+*picture RAtg.edt SOLD.PL
+-information	300m=35,100m=40,10RPM
+permanentanimask 15
+shortname Sissi AT
+health 125
+*name Finnish Sissi Ski/AT Hunter
+walkonground 1
+walkonwater 0
+walkonshallows 1
+canbepara 1
+*nationtype russian sold
+scoretype sold
+camouflage 5
+native german
+mech 0
+groundtrace walkonground
+ammo1 12
+canattackpoint 1
+ammo2 2
+groupseltype hunter
+anispeed DIE 8 8 8 8
+anispeed FIRE 15 15 15 15
+anispeed RUN -1 -1 -1 -1
+anispeed STOP 8 8 8 8
+alarmrange 1 2
+canbecrew 0
+canbecrushed 1
+crouchtofire 1
+expa_loosehp 0 0
+getminetime 80 60
+shot1_sound atrifle 0.3 perm 0 1
+shot1_endburstsound rifle_reload 0.3 perm 0 1
+shot2_sound none 0.3 perm 0 1
+shot2_endburstsound none 0.3 perm 0 1
+marad 1024
+movespeed 0.68 0.75
+radius 5
+scandelay 20
+selector 10
+cancrouchexpa 0
+dirboomtype soldier
+radboomtype soldier
+targettype man
+sight 13 14
+seltype atinf
+mineammo 1
+layminetime 100 75
+canfirefrominside 0
+reload2 50 1
+shot1_id panzerschreck
+shot1_animation shot_32m
+shot1_animat none
+shot1_delay 0 0
+shot1_damage 245 275
+shot1_range 485 535
+shot1_accuracy 32 24
+shot1_deadzone 20 20
+shot1_expa 145 0
+shot1_speed 48 48
+shot1_useammo 1 1
+shot1_reloadtime 165 130
+shot1_burstshots 1 1
+shot1_burstreloadtime 200 180
+reload1 5 1.45
+armor EXPLOSIVE 40 40 0 0 0 0
+armor FIRE 15 15 0 0 0 0
+armor MACHINE 5 5 0 0 0 0
+armor MINE 20 20 0 0 0 0
+armor PIERCE 100 100 0 0 0 0
+armor SNIPER 1 1 0 0 0 0
+attackpref APC 255
+attackpref BOAT 246
+attackpref BUILDING -1
+attackpref CAR 250
+attackpref CRUISER 1
+attackpref GUN 253
+attackpref HEAVYTANK 196
+attackpref LIGHTTANK 252
+attackpref MAN 1
+attackpref MEDTANK 254
+attackpref SMALLGEAR 251
+attackpref SOFT 255
+attackpref TRAIN 247
+attackpref TURRET 248
+scorevalue 100
+crouchsight 8 9
+crouchmovespeed 0.45 0.50
+soundtype soldier

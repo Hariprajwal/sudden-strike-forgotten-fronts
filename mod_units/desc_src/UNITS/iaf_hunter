@@ -1,0 +1,71 @@
+-mass	4.300
+-size	9560	11230	3860
+-speed	650
+-crew	1
+-chassis	Wheel
+-nation	British
+-year	1942
+-used_for	FIGHTER
+name $UNIT_IAF_HUNTER_NAME
+file p_spitfire
+planeform iaf_hunter
+dieexplosion plane
+removeexplosion dead_remove
+watertrace tankonwater
+*picture p_spitfire-.pck p_spitfire-.col
+permanentanimask 3
+shortname IAF Hunter
+refuel 1 0.43
+health 540
+radius 19
+*name IAF Hawker Hunter
+walkonground 1
+walkonwater 0
+walkonshallows 1
+canbepara 0
+*nationtype british plane
+scoretype avia
+camouflage british
+native british
+doubletrace 1
+engine whell
+idlesnd_move fly_heavy_ground 0.25 perm 0 0
+idlesnd_idle carb_standby 0.25 perm 0 0
+mech 1
+scandelay 100
+crew_unit epilot
+crew_number 1
+attackcrew 1
+crew_ver 0.5
+crewcanbehealed 0
+movecrew 1
+moralemax 32768
+moralenoattack -13312
+moralerage 21845
+moraleresist 2048
+moralerndmove -17408
+dirboomtype vehicle
+radboomtype vehicle
+movesmoke engine_1
+seltype plane
+targettype soft
+movedamagehp 0
+stock 0
+bigpressrange 0
+canmovebackward 0
+sight 12 13
+collisionexplosion plane
+movespeed 11.5 14.5
+turndelay 10 6
+fuelmax 2750
+armor EXPLOSIVE 0 0 0 0 0 0
+armor FIRE 5 5 0 0 0 0
+armor MACHINE 45 45 32 32 32 32
+armor MINE 0 0 0 0 0 0
+armor PIERCE 20 20 20 20 20 20
+armor SNIPER 256 256 256 256 256 256
+armor TRANSPIERCE 40 40 40 40 40 40
+expa_loosehp 0 0
+scorevalue 100
+selector 16
+repair 13 2

@@ -1,0 +1,1145 @@
+#!/usr/bin/env python3
+"""
+build_missions.py — Build all 10 historical Forgotten Fronts single-player missions (.ssm)
+into missions/dist/ for Sudden Strike: Resource War.
+"""
+
+from __future__ import annotations
+
+import struct
+import sys
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "missions"))
+sys.path.insert(0, str(ROOT / "mod_units"))
+
+import build_mod
+import mission_lib
+import ssm_tool
+
+GAME_DIR = Path(r"C:\GOG Games\Sudden Strike Resource War")
+OUT_DIST = ROOT / "missions" / "dist"
+
+
+def default_players(
+    p0_name: str = "Player",
+    p1_name: str = "Enemy",
+    p0_bomber: str = "b-17c",
+    p0_fighter: str = "spitfire.mk-xvl",
+    p0_bombs: Tuple[int, int, int] = (2, 2, 180),
+    p0_spies: Tuple[int, int, int] = (2, 2, 180),
+    p0_trans: Tuple[int, int, int] = (2, 0, 180),
+    p0_boxer: Tuple[int, int, int] = (2, 0, 180),
+    p0_inter: Tuple[int, int, int] = (2, 0, 180),
+    descent_units: List[Tuple[str, int]] = (),
+    cargo_units: List[Tuple[str, int]] = (),
+    p1_bomber: str = "he-111",
+    p1_fighter: str = "bf-109",
+) -> List[ssm_tool.PlayerConfig]:
+    p0 = ssm_tool.PlayerConfig(
+        name=p0_name,
+        team=0,
+        color_rgb565=0x07EA,  # Green
+        nation=0,
+        bomber=ssm_tool.PlaneSlot(p0_bomber, p0_bombs[0], p0_bombs[1], p0_bombs[2]),
+        spy=ssm_tool.PlaneSlot("audax", p0_spies[0], p0_spies[1], p0_spies[2]),
+        transport=ssm_tool.PlaneSlot("c47", p0_trans[0], p0_trans[1], p0_trans[2]),
+        boxer=ssm_tool.PlaneSlot("b_c47", p0_boxer[0], p0_boxer[1], p0_boxer[2]),
+        interceptor=ssm_tool.PlaneSlot(p0_fighter, p0_inter[0], p0_inter[1], p0_inter[2]),
+        descent_units=list(descent_units) if descent_units else [("assam_rifles", 6), ("gurkha_kukri", 4), ("eofficer", 1), ("esmguner", 4)],
+        cargo_units=list(cargo_units) if cargo_units else [("ammo.box", 2), ("ammo.box", 2), ("spare.parts", 1), ("ammo.box", 2)],
+    )
+    p1 = ssm_tool.PlayerConfig(
+        name=p1_name,
+        team=1,
+        color_rgb565=0xF800,  # Red
+        nation=1,
+        bomber=ssm_tool.PlaneSlot(p1_bomber, 6, 4, 240),
+        spy=ssm_tool.PlaneSlot("fw-189", 4, 2, 240),
+        transport=ssm_tool.PlaneSlot("ju-52", 4, 0, 240),
+        boxer=ssm_tool.PlaneSlot("b_ju-52", 2, 0, 240),
+        interceptor=ssm_tool.PlaneSlot(p1_fighter, 6, 0, 180),
+    )
+    p2 = ssm_tool.PlayerConfig(name="Ally", team=0, color_rgb565=0xFFE0, nation=0)
+    p3 = ssm_tool.PlayerConfig(name="Neutral", team=3, color_rgb565=0x001F, nation=0)
+    return [p0, p1, p2, p3]
+
+
+def add_standard_end_triggers(
+    m: mission_lib.MissionAssembler,
+    win_phrase_id: int,
+    loss_phrase_id: int,
+    win_cond: List[int],
+    win_delay_timer: int = 49,
+    loss_delay_timer: int = 48,
+) -> None:
+    """Attach standard clean Victory & Defeat triggers with autosave & timers."""
+    sb = m.scripts
+    # Victory
+    sb.add(
+        sb.c_and(sb.c_time_gt(20), win_cond),
+        sb.a_dialog(win_phrase_id) + sb.a_start_timer(win_delay_timer, 4),
+    )
+    sb.add(sb.c_timer(win_delay_timer), sb.a_victory())
+
+    # Defeat if all player units lost after 15s
+    sb.add(
+        sb.c_and(sb.c_time_gt(15), sb.c_units_of_player_lt(0, 1)),
+        sb.a_dialog(loss_phrase_id) + sb.a_start_timer(loss_delay_timer, 4),
+    )
+    sb.add(sb.c_timer(loss_delay_timer), sb.a_defeat())
+
+
+# ===========================================================================
+# 1. INDIA 1 — Kohima: The Tennis Court (1944)
+# ===========================================================================
+def build_india_1(base_unames, custom_ids, cat, tpl_players):
+    terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "mplay" / "(2x2) Jungles.smm")
+    # Ensure Garrison Hill center (120,120) and NW relief corridor are passable
+    ssm_tool.clear_obstacles_rect(terrain, 108, 108, 138, 138)
+    ssm_tool.clear_obstacles_rect(terrain, 16, 42, 42, 62)
+
+    m = mission_lib.MissionAssembler(
+        "India 1 - Kohima 1944",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="Indian XIV Army",
+            p1_name="Japanese 15th Army",
+            p0_bomber="mk-lv.mosquito",
+            p0_fighter="spitfire.mk-xvl",
+            p0_bombs=(2, 2, 240),
+            p0_spies=(2, 2, 180),
+            p0_trans=(2, 0, 200),
+            p0_boxer=(3, 0, 150),
+            p0_inter=(2, 0, 180),
+            descent_units=[("gurkha_kukri", 5), ("assam_rifles", 6), ("eofficer", 1), ("piat", 3)],
+            p1_bomber="g-3m",
+            p1_fighter="a-6m",
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "INDIA 1 — KOHIMA: THE TENNIS COURT (April - May 1944)\n"
+        "Operation U-Go: The Japanese 31st Division has cut off the Dimapur-Imphal road.\n"
+        "Your outnumbered garrison of Assam Rifles, Gurkhas, and British defenders holds\n"
+        "Garrison Hill and the Deputy Commissioner's Tennis Court.\n\n"
+        "Primary Objectives:\n"
+        "1. Hold Garrison Hill (central ridge) against Japanese night & flank assaults.\n"
+        "2. Link up with the 5th Indian Division armored relief column from the Northwest.\n"
+        "3. Repel the Japanese 31st Division assault and secure the Eastern Airfield ridge.\n\n"
+        "Hint: Watch for C-47 supply & paratroop drops over Garrison Hill!"
+    )
+
+    m.phrases = {
+        0: "KOHIMA RIDGE, APRIL 1944: Enemy scouts spotted in the jungle! Hold Garrison Hill until 5th Indian Division breaks through from Dimapur!",
+        1: "RADIO ALERT: Japanese 31st Division infiltrators are flanking Garrison Hill from the North and South ridges!",
+        2: "AIR SUPPLY: RAF C-47 Dakotas inbound over Garrison Hill! Collect the ammunition crates!",
+        3: "WARNING: Japanese Chi-Kha tanks and mountain guns are advancing from the East ridge!",
+        4: "RELIEF COLUMN ARRIVED: 5th Indian Division M3 Grants and Gurkha Shock Troopers are pushing down the Dimapur Road!",
+        5: "VICTORY AT KOHIMA! The 'Stalingrad of the East' is held and the Imphal lifeline is reopened!",
+        6: "DEFEAT: Garrison Hill has fallen to the Japanese offensive.",
+    }
+
+    # Zones on 256x256 map
+    m.zones.paint_circle(1, 122, 122, 18)   # Garrison Hill / Tennis Court perimeter
+    m.zones.paint_circle(2, 122, 56, 14)    # North Ridge approach
+    m.zones.paint_circle(3, 122, 192, 14)   # South Ridge approach
+    m.zones.paint_circle(4, 215, 118, 16)   # East Airfield & Japanese HQ
+    m.zones.paint_circle(5, 32, 52, 12)     # NW Dimapur Road entry
+
+    # Flags for reinforcements
+    m.set_flag(0, 20, 48, owner=16)    # Player relief entry NW
+    m.set_flag(1, 242, 48, owner=1)    # Enemy NE
+    m.set_flag(2, 238, 170, owner=1)   # Enemy SE
+    m.set_flag(3, 240, 230, owner=1)   # Enemy S
+
+    # Player garrison at Garrison Hill (122, 122)
+    m.spawn_squad(["assam_rifles"] * 6 + ["gurkha_kukri"] * 4 + ["eofficer", "cmedic"], 118, 118, player=0, grp=1, expa=40)
+    m.spawn_squad(["eguner"] * 6 + ["esmguner"] * 4 + ["piat"] * 3 + ["eminer"] * 2, 126, 124, player=0, grp=1, expa=35)
+    m.spawn_unit("25p", 116, 126, player=0, grp=1, direction=8, expa=35)
+    m.spawn_unit("17p", 128, 116, player=0, grp=1, direction=8, expa=35)
+    m.spawn_unit("vickers.f", 126, 128, player=0, grp=1, direction=8)
+    m.spawn_unit("vickers.f", 116, 116, player=0, grp=1, direction=24)
+    m.spawn_supply_truck("bedford", 120, 124, player=0, grp=1)
+    m.spawn_supply_truck("bedford", 124, 120, player=0, grp=1)
+    m.spawn_unit("etanker", 121, 127, player=0, grp=1)
+
+    # Minefields protecting Tennis Court eastern/southern lip
+    m.paint_minefield(136, 110, 142, 134, mine_type=1, density=0.35, seed=11)
+    m.paint_minefield(112, 136, 134, 142, mine_type=1, density=0.30, seed=12)
+
+    # Enemy Wave 1 (NE & SE pickets, grp 10 & 11)
+    m.spawn_squad(["jguner"] * 8 + ["jsmguner"] * 4 + ["jmortar"] * 2 + ["jofficer"], 175, 76, player=1, grp=10, direction=20, expa=25)
+    m.spawn_squad(["jguner"] * 8 + ["jsmguner"] * 4 + ["kamikaze"] * 2 + ["jofficer"], 178, 168, player=1, grp=11, direction=22, expa=25)
+
+    # Enemy Garrison at East Airfield & HQ (grp 12)
+    m.spawn_squad(["jguner"] * 8 + ["jhmg"] * 2 + ["jofficer"], 212, 118, player=1, grp=12, direction=24, expa=30)
+    m.spawn_unit("75mount", 206, 126, player=1, grp=12, direction=24)
+    m.spawn_unit("75mount", 208, 110, player=1, grp=12, direction=24)
+    m.spawn_unit("type.88", 220, 116, player=1, grp=12, direction=24)
+    m.spawn_unit("2597.chi-kha", 202, 118, player=1, grp=12, direction=24)
+    m.spawn_unit("2597.chi-kha", 204, 122, player=1, grp=12, direction=24)
+
+    # Enemy support waves (blocks 0, 1) & Player 5th Indian Div Relief (block 2)
+    m.add_support_convoy(0, [("jguner", 13, 10), ("jsmguner", 13, 6), ("kamikaze", 13, 2), ("jofficer", 13, 1)], player=1, expa=30)
+    m.add_support_convoy(1, [("2597.chi-kha", 14, 3), ("ho-ni", 14, 2), ("jguner", 14, 8), ("jats", 14, 2)], player=1, expa=30)
+    m.add_support_convoy(
+        2,
+        [("india_lee_grant", 2, 4), ("stuart", 2, 2), ("gurkha_kukri", 2, 8), ("assam_rifles", 2, 8), ("eofficer", 2, 2)],
+        player=0,
+        expa=45,
+        include_ammo_truck="bedford",
+    )
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_SOLD_GUARD, "zone1": 2, "zone2": 1},
+        11: {"ai": ssm_tool.AI_SOLD_GUARD, "zone1": 3, "zone2": 1},
+        12: {"ai": ssm_tool.AI_TANK_GUARD, "zone1": 4, "zone2": 4},
+        13: {"ai": ssm_tool.AI_SOLD_FOLLOW, "zone1": 1, "zone2": 1},
+        14: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+    }
+
+    sb = m.scripts
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 75) + sb.a_start_timer(2, 140) + sb.a_start_timer(3, 220) + sb.a_start_timer(4, 310))
+    # 1:15 — First flank assault
+    sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_set_ai(10, ssm_tool.AI_SOLD_FOLLOW, 1, 1) + sb.a_set_ai(11, ssm_tool.AI_SOLD_FOLLOW, 1, 1) + sb.a_send_reinf(1, 0, 1, 2, 0))
+    # 2:20 — C-47 supply drop over Garrison Hill
+    sb.add(sb.c_timer(2), sb.a_phrase(2) + sb.a_send_planes(0, ssm_tool.PLANE_SUPPLY, 2, 1, 0))
+    # 3:40 — Armor + Mountain Gun counterattack
+    sb.add(sb.c_timer(3), sb.a_phrase(3) + sb.a_send_reinf(1, 1, 2, 1, 0))
+    # 5:10 — 5th Indian Division M3 Grants + Gurkha relief!
+    sb.add(sb.c_timer(4), sb.a_autosave() + sb.a_camera(5) + sb.a_dialog(4) + sb.a_send_reinf(0, 2, 0, 5, 0))
+
+    add_standard_end_triggers(m, 5, 6, sb.c_units_of_player_lt(1, 4))
+    m.build_ssm(OUT_DIST / "India 1 - Kohima 1944.ssm")
+
+
+# ===========================================================================
+# 2. INDIA 2 — Asal Uttar: Patton Nagar (1965)
+# ===========================================================================
+def build_india_2(base_unames, custom_ids, cat, tpl_players):
+    terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "mplay" / "(2x2) Two Rivers.smm")
+    m = mission_lib.MissionAssembler(
+        "India 2 - Asal Uttar 1965",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="Indian 4th Mtn & 2nd Armd",
+            p1_name="Pakistani 1st Armd Div",
+            p0_fighter="iaf_hunter",
+            p0_bombs=(2, 2, 200),
+            p0_inter=(2, 0, 180),
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "INDIA 2 — ASAL UTTAR: 'PATTON NAGAR' (8 - 10 September 1965)\n"
+        "Khem Karan Sector, Punjab: Outnumbered Indian Centurions, AMX-13s, and\n"
+        "106mm RCL Jeeps must lure the heavy M48 Pattons across the canal bridges\n"
+        "into a U-shaped ambush inside the flooded sugarcane fields!\n\n"
+        "Primary Objectives:\n"
+        "1. Lure the enemy armored spearhead into the central Horseshoe Trap.\n"
+        "2. Ambush the column with concealed 106mm RCL Jeeps & Centurion crossfire.\n"
+        "3. Destroy the enemy armored regiments and recapture the western crossing.\n\n"
+        "Hint: Keep 106mm RCL Jeeps behind cover—their HEAT rounds shred Pattons at close range!"
+    )
+
+    m.phrases = {
+        0: "ASAL UTTAR, SEPT 1965: Pakistani M48 Pattons are rolling east across the canal! Prepare your U-shaped ambush in the center!",
+        1: "THEY TOOK THE BAIT! Canal sluices breached—water is flooding the fields! Ambush teams, OPEN FIRE!",
+        2: "CQMH ABDUL HAMID'S RCL JEEP TEAM & CENTURION FLANKERS UNLEASHED FROM THE SUGARCANE!",
+        3: "ENEMY RESERVE WAVE: Additional Pattons and Chaffees crossing from the Northwest!",
+        4: "IAF HAWKER HUNTERS CLEARED FOR CLOSE AIR SUPPORT!",
+        5: "PATTON NAGAR! The enemy 1st Armoured Division is shattered across the fields!",
+        6: "DEFEAT: Our armored line at Asal Uttar has collapsed.",
+    }
+
+    # 128x128 Two Rivers: rivers at x~32 and x~96
+    m.zones.paint_circle(1, 64, 64, 16)    # Central Horseshoe Trap
+    m.zones.paint_circle(2, 64, 24, 12)    # North sugarcane flank
+    m.zones.paint_circle(3, 64, 104, 12)   # South sugarcane flank
+    m.zones.paint_circle(4, 16, 40, 12)    # West bank enemy staging
+    m.zones.paint_circle(5, 110, 64, 12)   # East bank Indian HQ
+
+    m.set_flag(0, 120, 64, owner=16)   # East Indian entry
+    m.set_flag(1, 64, 8, owner=16)     # North ambush entry
+    m.set_flag(2, 6, 36, owner=1)      # NW enemy entry
+    m.set_flag(3, 6, 92, owner=1)      # SW enemy entry
+
+    # Player Central Horseshoe + East Reserve
+    m.spawn_unit("centurion_mk7", 68, 50, player=0, grp=1, direction=24, expa=45)
+    m.spawn_unit("centurion_mk7", 72, 64, player=0, grp=1, direction=24, expa=45)
+    m.spawn_unit("centurion_mk7", 68, 78, player=0, grp=1, direction=24, expa=45)
+    m.spawn_unit("amx_13_in", 60, 44, player=0, grp=1, direction=20, expa=40)
+    m.spawn_unit("amx_13_in", 60, 84, player=0, grp=1, direction=28, expa=40)
+    m.spawn_unit("rcl_jeep_106", 54, 48, player=0, grp=1, direction=20, expa=60)
+    m.spawn_unit("rcl_jeep_106", 54, 80, player=0, grp=1, direction=28, expa=60)
+    m.spawn_squad(["punjab_rifle"] * 8 + ["gurkha_kukri"] * 4 + ["eofficer", "eminer", "cmedic"], 62, 64, player=0, grp=1, expa=35)
+    m.spawn_unit("25p", 82, 58, player=0, grp=1, direction=24)
+    m.spawn_unit("25p", 82, 70, player=0, grp=1, direction=24)
+    m.spawn_supply_truck("bedford", 76, 62, player=0, grp=1)
+    m.spawn_unit("etanker", 78, 66, player=0, grp=1)
+
+    # Enemy West Bank Vanguard (pushing into central trap)
+    for y in [34, 42, 64, 86]:
+        m.spawn_unit("m48_patton", 20, y, player=1, grp=10, direction=8, expa=30)
+        m.spawn_unit("chaffee", 24, y + 3, player=1, grp=10, direction=8, expa=25)
+    m.spawn_squad(["aguner"] * 8 + ["asmguner"] * 4 + ["aofficer"], 18, 56, player=1, grp=10, direction=8, expa=25)
+
+    # Enemy Rear Guards on West Bank
+    m.spawn_unit("m48_patton", 14, 72, player=1, grp=11, direction=8, expa=30)
+    m.spawn_unit("sherman.lll", 16, 46, player=1, grp=11, direction=8, expa=25)
+    m.spawn_unit("m1a1", 12, 62, player=1, grp=11, direction=8)
+
+    # Reinforcements
+    m.add_support_convoy(0, [("rcl_jeep_106", 2, 3), ("centurion_mk7", 2, 2), ("gurkha_kukri", 2, 6)], player=0, expa=55, include_ammo_truck="bedford")
+    m.add_support_convoy(1, [("m48_patton", 12, 4), ("chaffee", 12, 2), ("aguner", 12, 6)], player=1, expa=30)
+    m.add_support_convoy(2, [("centurion_mk7", 3, 2), ("amx_13_in", 3, 3), ("punjab_rifle", 3, 6)], player=0, expa=45)
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+        11: {"ai": ssm_tool.AI_TANK_GUARD, "zone1": 4, "zone2": 4},
+        12: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+    }
+
+    sb = m.scripts
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 160) + sb.a_start_timer(2, 240) + sb.a_start_timer(3, 320))
+    # Surprise 1: When enemy enters Horseshoe Trap Zone 1 (or timer 1 fallback)
+    sb.add(
+        sb.c_or(sb.c_units_in_loc_player_gt(1, 1, 2), sb.c_timer(1)),
+        sb.a_autosave() + sb.a_dialog(1) + sb.a_phrase(2) + sb.a_send_reinf(0, 0, 1, 2, 0),
+    )
+    # Wave 2 Enemy + IAF air support unlocked
+    sb.add(sb.c_timer(2), sb.a_phrase(3) + sb.a_send_reinf(1, 1, 2, 1, 0) + sb.a_phrase(4) + sb.a_add_planes(0, ssm_tool.PLANE_FIGHTER, 2))
+    # Indian East Counterattack reinforcement
+    sb.add(sb.c_timer(3), sb.a_send_reinf(0, 2, 0, 1, 0))
+
+    add_standard_end_triggers(m, 5, 6, sb.c_units_of_player_lt(1, 3))
+    m.build_ssm(OUT_DIST / "India 2 - Asal Uttar 1965.ssm")
+
+
+# ===========================================================================
+# 3. INDIA 3 — Longewala: Hold Until Dawn (1971)
+# ===========================================================================
+def build_india_3(base_unames, custom_ids, cat, tpl_players):
+    terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "single" / "Desert.ssm")
+    m = mission_lib.MissionAssembler(
+        "India 3 - Longewala 1971",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="23 Punjab & IAF",
+            p1_name="Pakistani 18th Div",
+            p0_bomber="mk-lv.mosquito",
+            p0_fighter="iaf_hunter",
+            p0_bombs=(0, 2, 180),
+            p0_inter=(0, 0, 180),
+            p1_bomber="b-17c",
+            p1_fighter="bf-109",
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "INDIA 3 — LONGEWALA: HOLD UNTIL DAWN (4 - 7 December 1971)\n"
+        "Thar Desert, Rajasthan: Major Kuldip Singh Chandpuri's lone company of\n"
+        "23rd Punjab (~120 men) with a jeep-mounted 106mm RCL gun and mortars\n"
+        "must stall an entire Pakistani Type-59 & Sherman armored regiment until dawn!\n\n"
+        "Primary Objectives:\n"
+        "1. Defend the Longewala dune post until Dawn breaks (6-minute countdown).\n"
+        "2. At Dawn, coordinate IAF Hawker Hunter air strikes & AMX-13 counterattacks\n"
+        "   to destroy the enemy armored column.\n\n"
+        "Hint: Hold the elevated northwest ridge and focus RCL fire on lead tanks!"
+    )
+
+    m.phrases = {
+        0: "LONGEWALA POST, NIGHT OF 4 DEC 1971: Enemy armor is advancing in the dark! Hold this dune until Dawn brings the IAF Hunters!",
+        1: "ENEMY PROBE! Type-59 tanks spotted approaching from the South dunes!",
+        2: "DECOY WIRE WORKED! The enemy mistook our hasty wire for a dense minefield and halted—pound them with mortars!",
+        3: "FLANKING ALERT: Enemy armor attempting an eastern sweep around the post!",
+        4: "DAWN BREAKS! IAF HAWKER HUNTERS ROARING OUT OF JAISALMER + AMX-13 RELIEF ARRIVING!",
+        5: "VICTORY AT LONGEWALA! The Thar Desert is littered with burning enemy armor!",
+        6: "DEFEAT: Longewala Post has fallen before Dawn.",
+    }
+
+    m.zones.paint_circle(1, 44, 36, 14)   # Longewala Post
+    m.zones.paint_circle(2, 66, 76, 16)   # Central Desert Track
+    m.zones.paint_circle(3, 98, 54, 14)   # Eastern Dune Flank
+
+    m.set_flag(0, 118, 28, owner=16)  # East Indian relief entry
+    m.set_flag(1, 56, 120, owner=1)   # South enemy armor entry
+    m.set_flag(2, 114, 118, owner=1)  # SE enemy entry
+
+    # Player garrison on Longewala Post (x=44, y=36)
+    m.spawn_squad(["punjab_rifle"] * 10 + ["eofficer"] * 2 + ["eminer"] * 2 + ["cmedic"], 44, 36, player=0, grp=1, direction=12, expa=50)
+    m.spawn_unit("rcl_jeep_106", 48, 38, player=0, grp=1, direction=12, expa=65)
+    m.spawn_unit("rcl_jeep_106", 40, 40, player=0, grp=1, direction=14, expa=65)
+    m.spawn_unit("82mm", 42, 33, player=0, grp=1, direction=12)
+    m.spawn_unit("82mm", 46, 33, player=0, grp=1, direction=12)
+    m.spawn_unit("vickers.f", 45, 42, player=0, grp=1, direction=12)
+    m.spawn_unit("vickers.f", 39, 36, player=0, grp=1, direction=14)
+    m.spawn_supply_truck("bedford", 41, 31, player=0, grp=1)
+
+    # Sparse defensive minefield south of post
+    m.paint_minefield(34, 48, 58, 54, mine_type=1, density=0.35, seed=71)
+
+    # Enemy initial vanguard in far south
+    for x in [48, 58, 68, 78]:
+        m.spawn_unit("type_59", x, 108, player=1, grp=10, direction=28, expa=25)
+    m.spawn_squad(["rguner"] * 8 + ["rsmguner"] * 4 + ["rofficer"], 62, 112, player=1, grp=10, direction=28, expa=20)
+
+    # Support waves
+    m.add_support_convoy(0, [("type_59", 11, 4), ("sherman.lll", 11, 2), ("rguner", 11, 8)], player=1, expa=25)
+    m.add_support_convoy(1, [("type_59", 12, 3), ("rsmguner", 12, 8), ("rofficer", 12, 1)], player=1, expa=25)
+    m.add_support_convoy(2, [("amx_13_in", 2, 4), ("rcl_jeep_106", 2, 2), ("punjab_rifle", 2, 6)], player=0, expa=50, include_ammo_truck="bedford")
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 2, "zone2": 1},
+        11: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 3, "zone2": 1},
+        12: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+    }
+
+    sb = m.scripts
+    # 6 minute countdown (360s) to Dawn!
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_countdown(360) + sb.a_start_timer(1, 55) + sb.a_start_timer(2, 145) + sb.a_start_timer(3, 225) + sb.a_start_timer(4, 360))
+    sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 1, 2, 0))
+    sb.add(sb.c_timer(2), sb.a_phrase(2))
+    sb.add(sb.c_timer(3), sb.a_phrase(3) + sb.a_send_reinf(1, 1, 2, 3, 0))
+    # DAWN! IAF Hunter strikes + AMX-13 counterattack + set Dawn flag cell 0 = 1
+    sb.add(
+        sb.c_timer(4),
+        sb.a_autosave()
+        + sb.a_set_cell(0, 1)
+        + sb.a_dialog(4)
+        + sb.a_add_planes(0, ssm_tool.PLANE_FIGHTER, 4)
+        + sb.a_add_planes(0, ssm_tool.PLANE_BOMBER, 3)
+        + sb.a_send_planes(0, ssm_tool.PLANE_FIGHTER, 2, 2, 0)
+        + sb.a_send_planes(0, ssm_tool.PLANE_FIGHTER, 2, 1, 0)
+        + sb.a_send_reinf(0, 2, 0, 1, 0)
+        + sb.a_set_ai(10, ssm_tool.AI_TANK_GUARD, 2, 2)
+        + sb.a_set_ai(11, ssm_tool.AI_TANK_GUARD, 3, 3),
+    )
+
+    add_standard_end_triggers(m, 5, 6, sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_of_player_lt(1, 3)))
+    m.build_ssm(OUT_DIST / "India 3 - Longewala 1971.ssm")
+
+
+# ===========================================================================
+# 4. ISRAEL 1 — Abu-Ageila: Night Combined Arms (1967)
+# ===========================================================================
+def build_israel_1(base_unames, custom_ids, cat, tpl_players):
+    terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "single" / "DesertEndeavour.ssm")
+    ssm_tool.clear_obstacles_rect(terrain, 200, 110, 240, 150)
+
+    m = mission_lib.MissionAssembler(
+        "Israel 1 - Abu-Ageila 1967",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="IDF Ugda 38",
+            p1_name="Egyptian 2nd Div",
+            p0_bomber="b-17c",
+            p0_fighter="spitfire.mk-xvl",
+            p0_bombs=(2, 2, 200),
+            p0_trans=(2, 0, 200),
+            descent_units=[("esmguner", 6), ("asmguner", 6), ("bazooka", 3), ("aofficer", 1)],
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "ISRAEL 1 — ABU-AGEILA: NIGHT COMBINED ARMS (5 - 6 June 1967)\n"
+        "Sinai Peninsula: Break the heavily fortified Umm-Katef / Abu-Ageila defensive\n"
+        "complex using Maj. Gen. Sharon's synchronized combined-arms doctrine:\n"
+        "helicopter paratroops hitting rear artillery, sappers clearing mines, and\n"
+        "Super Shermans & Centurions enveloping the fortified ridges!\n\n"
+        "Primary Objectives:\n"
+        "1. Silence the Egyptian rear artillery batteries behind the central ridge.\n"
+        "2. Clear the mine belts and capture the Umm-Katef crossroads.\n"
+        "3. Defeat the Egyptian armored counterattack from the southern desert."
+    )
+
+    m.phrases = {
+        0: "ABU-AGEILA, JUNE 1967: Night assault begins! Send sappers forward to clear mine lanes while paratroops hit their rear artillery!",
+        1: "VERTICAL ENVELOPMENT: IDF Paratroopers have landed behind the western ridge! Strike the Egyptian artillery park!",
+        2: "WARNING: Egyptian T-34-85s and SU-85s launching an armored counter-thrust from the South!",
+        3: "REINFORCEMENTS: Second Super Sherman & Centurion column rolling in from the East!",
+        4: "ABU-AGEILA BREACHED! The gateway to central Sinai lies wide open!",
+        5: "DEFEAT: Ugda 38 has been repelled before Umm-Katef.",
+    }
+
+    m.zones.paint_circle(1, 218, 128, 16)  # East IDF assembly
+    m.zones.paint_circle(2, 136, 118, 18)  # Central Umm-Katef crossroads
+    m.zones.paint_circle(3, 56, 98, 16)    # West rear artillery park
+    m.zones.paint_circle(4, 150, 220, 16)  # South Egyptian tank counterattack
+
+    m.set_flag(0, 244, 128, owner=16)
+    m.set_flag(1, 148, 248, owner=1)
+
+    # Player IDF force in East
+    for i, y in enumerate([114, 122, 130, 138]):
+        m.spawn_unit("super_sherman", 214, y, player=0, grp=1, direction=24, expa=45)
+        m.spawn_unit("centurion_mk7", 224, y, player=0, grp=1, direction=24, expa=45)
+    m.spawn_squad(["esmguner"] * 8 + ["asmguner"] * 6 + ["eminer"] * 4 + ["bazooka"] * 3 + ["aofficer"] * 2 + ["cmedic"], 218, 128, player=0, grp=1, expa=40)
+    m.spawn_supply_truck("gmc.cckw.353", 230, 124, player=0, grp=1)
+    m.spawn_supply_truck("gmc.cckw.353", 230, 132, player=0, grp=1)
+    m.spawn_unit("atanker", 234, 128, player=0, grp=1)
+
+    # Mine belt east of Umm-Katef
+    m.paint_minefield(172, 92, 180, 164, mine_type=2, density=0.35, seed=67)
+
+    # Egyptian defenders at Umm-Katef (Zone 2) & West Artillery (Zone 3)
+    m.spawn_squad(["rguner"] * 12 + ["rhmg"] * 3 + ["rats"] * 3 + ["rofficer"] * 2, 138, 118, player=1, grp=10, direction=8, expa=25)
+    m.spawn_unit("t-34-85", 132, 110, player=1, grp=10, direction=8)
+    m.spawn_unit("t-34-85", 134, 128, player=1, grp=10, direction=8)
+    m.spawn_unit("zis-3", 146, 114, player=1, grp=10, direction=8)
+    m.spawn_unit("zis-3", 146, 124, player=1, grp=10, direction=8)
+
+    # Rear artillery park (Zone 3)
+    for ay in [90, 98, 106]:
+        m.spawn_unit("d-1", 54, ay, player=1, grp=11, direction=8)
+    m.spawn_squad(["rguner"] * 6 + ["rsmguner"] * 4, 62, 98, player=1, grp=11, direction=8)
+
+    # Support waves: Player C-47 Para drop via script + Eastern armor + Enemy South counterattack
+    m.add_support_convoy(0, [("t-34-85", 12, 4), ("su-85", 12, 2), ("ba64", 12, 2), ("rsmguner", 12, 8)], player=1, expa=25)
+    m.add_support_convoy(1, [("super_sherman", 2, 3), ("centurion_mk7", 2, 2), ("esmguner", 2, 8)], player=0, expa=45, include_ammo_truck="gmc.cckw.353")
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_TANK_GUARD, "zone1": 2, "zone2": 2},
+        11: {"ai": ssm_tool.AI_SOLD_GUARD, "zone1": 3, "zone2": 3},
+        12: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 2, "zone2": 1},
+    }
+
+    sb = m.scripts
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 75) + sb.a_start_timer(2, 240))
+    # 1:15 — Paratroop drop over Zone 3!
+    sb.add(sb.c_timer(1), sb.a_camera(3) + sb.a_phrase(1) + sb.a_send_planes(0, ssm_tool.PLANE_TRANSPORT, 2, 3, 0))
+    # When player reaches central Zone 2 -> Egyptian armored counterattack from South
+    sb.add(sb.c_units_in_loc_player_gt(0, 2, 2), sb.a_autosave() + sb.a_phrase(2) + sb.a_send_reinf(1, 0, 1, 2, 0))
+    # 4:00 — Second IDF armor echelon arrives from East
+    sb.add(sb.c_timer(2), sb.a_phrase(3) + sb.a_send_reinf(0, 1, 0, 2, 0))
+
+    add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 4))
+    m.build_ssm(OUT_DIST / "Israel 1 - Abu-Ageila 1967.ssm")
+
+
+# ===========================================================================
+# 5. ISRAEL 2 — Valley of Tears: Golan Stand (1973)
+# ===========================================================================
+def build_israel_2(base_unames, custom_ids, cat, tpl_players):
+    # Custom-sculpted 128x128 Golan volcanic ridge + anti-tank ditch + southern tank valley
+    terrain = mission_lib.create_desert_terrain(
+        GAME_DIR / "maps" / "single" / "Desert.ssm",
+        size=128,
+        seed=1973,
+        ridge_rects=[(6, 20, 34, 34), (44, 20, 82, 34), (92, 20, 122, 34), (6, 46, 36, 52), (48, 46, 80, 52), (92, 46, 122, 52)],
+        fort_boxes=[(22, 22, 40, 34), (86, 22, 106, 34)],
+        road_corridors=[(35, 10, 43, 120), (83, 10, 91, 120), (10, 10, 118, 22), (10, 56, 118, 122)],
+        crater_zones=[(20, 54, 108, 92, 30)],
+    )
+
+    m = mission_lib.MissionAssembler(
+        "Israel 2 - Valley of Tears 1973",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="IDF 7th Armored Bde",
+            p1_name="Syrian 7th Div & Armor",
+            p0_fighter="spitfire.mk-xvl",
+            p0_inter=(2, 0, 180),
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "ISRAEL 2 — VALLEY OF TEARS (6 - 9 October 1973)\n"
+        "Golan Heights: Lt. Col. Avigdor Kahalani's outnumbered Centurion 'Sho't Kal'\n"
+        "tanks hold the northern volcanic ramparts above an anti-tank ditch while\n"
+        "hundreds of Syrian T-55s surge across the valley floor.\n\n"
+        "Primary Objectives:\n"
+        "1. Hold the Northern Golan Ridge (Zones 1 & 2) until reserve armor arrives (6-min timer).\n"
+        "2. Protect your ammo supply trucks behind the ridge and destroy surviving Syrian tanks.\n\n"
+        "Hint: Use the gaps in the rocky ramparts carefully and keep your Sho't Kals supplied!"
+    )
+
+    m.phrases = {
+        0: "GOLAN HEIGHTS, OCT 1973: Massive Syrian armored columns advancing up the valley! Hold the Booster Ridge until reserves arrive!",
+        1: "WAVE 1: Syrian T-55 regiments advancing on both the West and East crossing gaps!",
+        2: "AMMUNITION CONVOY: Supply trucks and repair crews racing up the northern ridge road!",
+        3: "CRITICAL PUSH: Enemy Syrian T-55s and artillery pressing hard against the ridge line!",
+        4: "RESERVES ARRIVED! Fresh Sho't Kal and Super Sherman tanks hitting the Syrian flank—counterattack!",
+        5: "VICTORY AT THE VALLEY OF TEARS! The northern Golan line held against impossible odds!",
+        6: "DEFEAT: The Syrian armored spearhead broke through the Golan Ridge.",
+    }
+
+    m.zones.paint_circle(1, 39, 28, 12)  # West Ridge Rampart Gap
+    m.zones.paint_circle(2, 87, 28, 12)  # East Ridge Rampart Gap
+    m.zones.paint_circle(3, 64, 78, 20)  # Valley Floor kill zone
+
+    m.set_flag(0, 12, 14, owner=16)   # NW IDF Reserve entry
+    m.set_flag(1, 116, 14, owner=16)  # NE Supply entry
+    m.set_flag(2, 38, 120, owner=1)   # SW Syrian entry
+    m.set_flag(3, 88, 120, owner=1)   # SE Syrian entry
+
+    # Player Sho't Kal hull-down tanks & infantry on Northern Ridge
+    for tx in [36, 40, 44, 82, 86, 90]:
+        m.spawn_unit("shot_kal", tx, 30, player=0, grp=1, direction=16, expa=65)
+    m.spawn_squad(["esmguner"] * 8 + ["bazooka"] * 4 + ["eofficer"] * 2 + ["cmedic"], 62, 16, player=0, grp=1, direction=16, expa=50)
+    m.spawn_unit("humber", 54, 16, player=0, grp=1, direction=16)
+    m.spawn_unit("humber", 70, 16, player=0, grp=1, direction=16)
+    m.spawn_supply_truck("bedford", 44, 14, player=0, grp=1)
+    m.spawn_supply_truck("bedford", 82, 14, player=0, grp=1)
+    m.spawn_unit("morris.c8", 64, 13, player=0, grp=1)
+    m.spawn_unit("etanker", 60, 13, player=0, grp=1)
+
+    m.paint_minefield(32, 54, 46, 58, mine_type=2, density=0.30, seed=1973)
+    m.paint_minefield(80, 54, 94, 58, mine_type=2, density=0.30, seed=1974)
+
+    # Initial Syrian Vanguard
+    for tx in [34, 42, 82, 90]:
+        m.spawn_unit("t55_sy", tx, 94, player=1, grp=10, direction=0, expa=25)
+    m.spawn_unit("ba64", 62, 90, player=1, grp=10, direction=0)
+    m.spawn_squad(["rguner"] * 8 + ["rsmguner"] * 4, 62, 98, player=1, grp=10, direction=0)
+
+    m.add_support_convoy(0, [("t55_sy", 11, 5), ("rsmguner", 11, 8), ("rofficer", 11, 1)], player=1, expa=30)
+    m.add_support_convoy(1, [("t55_sy", 12, 5), ("su-85", 12, 2), ("rguner", 12, 6)], player=1, expa=30)
+    m.add_support_convoy(2, [("bedford", 2, 2), ("morris.c8", 2, 1)], player=0, expa=40, include_ammo_truck="bedford")
+    m.add_support_convoy(3, [("shot_kal", 3, 4), ("super_sherman", 3, 2), ("esmguner", 3, 6)], player=0, expa=60)
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 2},
+        11: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 3},
+        12: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 2, "zone2": 3},
+    }
+
+    sb = m.scripts
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_countdown(360) + sb.a_start_timer(1, 50) + sb.a_start_timer(2, 145) + sb.a_start_timer(3, 220) + sb.a_start_timer(4, 360))
+    sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 2, 1, 0))
+    sb.add(sb.c_timer(2), sb.a_phrase(2) + sb.a_send_reinf(0, 2, 1, 2, 0))
+    sb.add(sb.c_timer(3), sb.a_phrase(3) + sb.a_send_reinf(1, 1, 3, 2, 0))
+    sb.add(sb.c_timer(4), sb.a_autosave() + sb.a_set_cell(0, 1) + sb.a_dialog(4) + sb.a_send_reinf(0, 3, 0, 3, 0))
+
+    add_standard_end_triggers(m, 5, 6, sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_of_player_lt(1, 3)))
+    m.build_ssm(OUT_DIST / "Israel 2 - Valley of Tears 1973.ssm")
+
+
+# ===========================================================================
+# 6. ERITREA 1941 — Battle of Keren: Dongolaas Gorge
+# ===========================================================================
+def build_eritrea_keren(base_unames, custom_ids, cat, tpl_players):
+    terrain = mission_lib.create_desert_terrain(
+        GAME_DIR / "maps" / "single" / "Desert.ssm",
+        size=128,
+        seed=1941,
+        ridge_rects=[(4, 30, 44, 86), (82, 30, 122, 86)],  # Steep granite cliffs flanking Dongolaas Gorge
+        fort_boxes=[(50, 12, 76, 26)],  # Keren town fort at North
+        road_corridors=[(46, 6, 80, 122), (10, 88, 118, 122), (10, 6, 118, 28), (18, 28, 30, 90), (96, 28, 108, 90)],
+        crater_zones=[(50, 44, 76, 76, 28)],
+    )
+
+    m = mission_lib.MissionAssembler(
+        "Eritrea 1941 - Battle of Keren",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="4th & 5th Indian Divs",
+            p1_name="Italian East Africa",
+            p0_bomber="mk-lv.mosquito",
+            p0_fighter="hurricane.mk-l",
+            p0_bombs=(2, 2, 220),
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "ERITREA 1941 — BATTLE OF KEREN: DONGOLAAS GORGE (Feb - Mar 1941)\n"
+        "East Africa: The 4th ('Red Eagles') and 5th ('Ball of Fire') Indian Divisions\n"
+        "must storm the granite ridges flanking Dongolaas Gorge while sappers clear\n"
+        "the mined rockfall bottleneck so Matilda II tanks ('Fletcher Force') can burst\n"
+        "straight through into Keren!\n\n"
+        "Primary Objectives:\n"
+        "1. Capture Mount Sanchil (West trail) and Dologorodoc (East trail) to silence\n"
+        "   Italian artillery overlooking the gorge.\n"
+        "2. Clear the mined Dongolaas Gorge and capture Keren Town in the North."
+    )
+
+    m.phrases = {
+        0: "DONGOLAAS GORGE, MARCH 1941: The gorge is mined and covered by Alpini & Savoy Grenadiers on the ridges! Send Indian infantry up the side trails and sappers into the pass!",
+        1: "SAVOY GRENADIERS COUNTERATTACK! Italian reserves rushing down from Mount Sanchil!",
+        2: "GORGE CLEARED — FLETCHER FORCE UNLEASHED! Matilda II tanks and Daimler armored cars charging through the Dongolaas Gorge!",
+        3: "KEREN HAS FALLEN! Italian East Africa's main fortress is broken!",
+        4: "DEFEAT: The 4th & 5th Indian Divisions were halted before Keren.",
+    }
+
+    m.zones.paint_circle(1, 64, 104, 14)  # South Indian base
+    m.zones.paint_circle(2, 24, 58, 10)   # Mount Sanchil West trail
+    m.zones.paint_circle(3, 102, 58, 10)  # Dologorodoc East trail
+    m.zones.paint_circle(4, 64, 20, 14)   # Keren Town North
+
+    m.set_flag(0, 64, 122, owner=16)  # South Fletcher Force entry
+    m.set_flag(1, 24, 14, owner=1)    # NW Italian reserve
+
+    # Player 4th/5th Indian assault troops in South
+    m.spawn_squad(["assam_rifles"] * 8 + ["gurkha_kukri"] * 6 + ["eguner"] * 6 + ["eminer"] * 5 + ["eofficer"] * 2 + ["cmedic"] * 2, 64, 104, player=0, grp=1, direction=0, expa=45)
+    m.spawn_unit("matilda", 58, 110, player=0, grp=1, direction=0, expa=45)
+    m.spawn_unit("matilda", 70, 110, player=0, grp=1, direction=0, expa=45)
+    m.spawn_unit("daimler.mkl", 64, 112, player=0, grp=1, direction=0)
+    m.spawn_unit("25p", 52, 114, player=0, grp=1, direction=0)
+    m.spawn_unit("25p", 76, 114, player=0, grp=1, direction=0)
+    m.spawn_supply_truck("bedford", 62, 116, player=0, grp=1)
+
+    # Mines sealing Dongolaas Gorge
+    m.paint_minefield(48, 52, 78, 66, mine_type=2, density=0.40, seed=41)
+
+    # Italian defenders on ridges & Keren town
+    m.spawn_squad(["dguner"] * 8 + ["dsmguner"] * 4 + ["dhmg"] * 2 + ["dofficer"], 24, 56, player=1, grp=10, direction=16, expa=30)
+    m.spawn_squad(["dguner"] * 8 + ["dsmguner"] * 4 + ["dhmg"] * 2 + ["dofficer"], 102, 56, player=1, grp=11, direction=16, expa=30)
+    m.spawn_unit("feldhaubitze.18", 22, 46, player=1, grp=10, direction=16)
+    m.spawn_unit("feldhaubitze.18", 104, 46, player=1, grp=11, direction=16)
+    m.spawn_squad(["dguner"] * 8 + ["ionarmor"] * 4 + ["dofficer"], 64, 22, player=1, grp=12, direction=16, expa=30)
+    m.spawn_unit("m15.42", 58, 26, player=1, grp=12, direction=16)
+    m.spawn_unit("m15.42", 70, 26, player=1, grp=12, direction=16)
+    m.spawn_unit("pak38l-60", 64, 34, player=1, grp=12, direction=16)
+
+    # Support waves
+    m.add_support_convoy(0, [("dsmguner", 13, 8), ("dguner", 13, 6), ("dofficer", 13, 1)], player=1, expa=35)
+    m.add_support_convoy(1, [("matilda", 2, 3), ("daimler.mkl", 2, 3), ("gurkha_kukri", 2, 8)], player=0, expa=50, include_ammo_truck="bedford")
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_SOLD_GUARD, "zone1": 2, "zone2": 2},
+        11: {"ai": ssm_tool.AI_SOLD_GUARD, "zone1": 3, "zone2": 3},
+        12: {"ai": ssm_tool.AI_TANK_GUARD, "zone1": 4, "zone2": 4},
+        13: {"ai": ssm_tool.AI_SOLD_FOLLOW, "zone1": 2, "zone2": 1},
+    }
+
+    sb = m.scripts
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 210))
+    sb.add(sb.c_units_in_loc_player_gt(0, 2, 1), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 1, 2, 0))
+    # Fletcher Force triggers when player reaches Zone 2 or Zone 3 or at 3:30
+    sb.add(
+        sb.c_or(sb.c_and(sb.c_units_in_loc_player_gt(0, 2, 2), sb.c_units_in_loc_player_gt(0, 3, 2)), sb.c_timer(1)),
+        sb.a_autosave() + sb.a_dialog(2) + sb.a_send_reinf(0, 1, 0, 4, 0),
+    )
+
+    add_standard_end_triggers(m, 3, 4, sb.c_and(sb.c_units_in_loc_player_gt(0, 4, 3), sb.c_units_of_player_lt(1, 4)))
+    m.build_ssm(OUT_DIST / "Eritrea 1941 - Battle of Keren.ssm")
+
+
+# ===========================================================================
+# 7. LIBYA 1942 — Fortress Bir Hakeim (Free French)
+# ===========================================================================
+def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
+    terrain = mission_lib.create_desert_terrain(
+        GAME_DIR / "maps" / "single" / "Desert.ssm",
+        size=128,
+        seed=1942,
+        fort_boxes=[(48, 48, 80, 80)],
+        road_corridors=[(46, 46, 82, 82), (4, 60, 124, 68), (60, 4, 68, 124), (8, 96, 52, 122)],
+        crater_zones=[(36, 36, 92, 92, 24)],
+    )
+
+    m = mission_lib.MissionAssembler(
+        "Libya 1942 - Bir Hakeim",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="1st Free French Bde",
+            p1_name="Afrika Korps & Trieste",
+            p0_fighter="hurricane.mk-l",
+            p0_inter=(3, 0, 150),
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "LIBYA 1942 — FORTRESS BIR HAKEIM (27 May - 11 June 1942)\n"
+        "Libyan Desert: General Koenig's 4,000 Free French Legionnaires, Pacific\n"
+        "and African Colonial troops hold a lonely octagonal fort against Rommel's\n"
+        "Afrika Korps and Stuka dive-bombers.\n\n"
+        "Primary Objectives:\n"
+        "1. Hold Fortress Bir Hakeim through all Axis mechanized waves (5-min defense).\n"
+        "2. When breakout orders arrive, smash through to the Southwest extraction zone (Zone 2)\n"
+        "   with at least 6 surviving units (or annihilate all besiegers)."
+    )
+
+    m.phrases = {
+        0: "BIR HAKEIM, MAY 1942: Rommel's Panzers are closing from every direction! Hold the desert fort and protect your ammo trucks!",
+        1: "AXIS PROBE: German Panzer IIIs and Italian armor probing from North & East!",
+        2: "AIR RAID SIREN: Stuka dive-bombers inbound! Man the Bofors AA guns—RAF Hurricanes scrambled!",
+        3: "DESERT RESUPPLY: British Crusader tanks & supply trucks fighting in from the Southeast!",
+        4: "BREAKOUT ORDER: 8th Army has regrouped! Break out Southwest to Zone 2—or crush every last Panzer!",
+        5: "VIVE LA FRANCE! The Free French garrison broke out of Bir Hakeim with honor!",
+        6: "DEFEAT: Fortress Bir Hakeim has been overrun.",
+    }
+
+    m.zones.paint_circle(1, 64, 64, 16)   # Bir Hakeim fort
+    m.zones.paint_circle(2, 16, 110, 14)  # Southwest Breakout Extraction Zone
+
+    m.set_flag(0, 118, 116, owner=16)  # SE British relief
+    m.set_flag(1, 64, 6, owner=1)     # North Rommel entry
+    m.set_flag(2, 120, 64, owner=1)   # East Afrika Korps entry
+    m.set_flag(3, 6, 64, owner=1)     # West entry
+
+    # Player Free French defenders inside Bir Hakeim
+    m.spawn_squad(["eguner"] * 8 + ["esmguner"] * 6 + ["fatg"] * 4 + ["eofficer"] * 2 + ["eminer"] * 2 + ["cmedic"], 64, 64, player=0, grp=1, expa=50)
+    m.spawn_unit("25p", 58, 60, player=0, grp=1, direction=0)
+    m.spawn_unit("25p", 70, 68, player=0, grp=1, direction=16)
+    m.spawn_unit("17p", 64, 54, player=0, grp=1, direction=0)
+    m.spawn_unit("17p", 54, 64, player=0, grp=1, direction=24)
+    m.spawn_unit("crus_aa.mkll", 66, 66, player=0, grp=1)
+    m.spawn_unit("universal.mkll", 62, 72, player=0, grp=1)
+    m.spawn_supply_truck("bedford", 64, 64, player=0, grp=1)
+    m.spawn_unit("etanker", 60, 66, player=0, grp=1)
+
+    # Outer 360 mine ring
+    m.paint_minefield(40, 40, 88, 44, mine_type=2, density=0.30, seed=42)
+    m.paint_minefield(40, 84, 88, 88, mine_type=2, density=0.30, seed=43)
+
+    # Initial enemy probes
+    m.spawn_unit("pzkpfw.lll", 60, 18, player=1, grp=10, direction=16)
+    m.spawn_unit("pzkpfw.lll", 68, 18, player=1, grp=10, direction=16)
+    m.spawn_unit("sdkfz.222", 18, 62, player=1, grp=10, direction=8)
+    m.spawn_squad(["dguner"] * 8 + ["dsmguner"] * 4, 64, 14, player=1, grp=10, direction=16)
+
+    # Enemy breakout blocking picket in SW
+    m.spawn_squad(["dguner"] * 4 + ["pak38l-60"], 26, 98, player=1, grp=11, direction=4)
+
+    m.add_support_convoy(0, [("pzkpfw.lv.f", 12, 3), ("sdkfz.251", 12, 2), ("dsmguner", 12, 8)], player=1, expa=30)
+    m.add_support_convoy(1, [("m15.42", 13, 3), ("dguner", 13, 8), ("gats", 13, 2)], player=1, expa=25)
+    m.add_support_convoy(2, [("crusader", 2, 3), ("universal.mkll", 2, 2), ("esmguner", 2, 6)], player=0, expa=45, include_ammo_truck="bedford")
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+        11: {"ai": ssm_tool.AI_SOLD_GUARD, "zone1": 2, "zone2": 2},
+        12: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+        13: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+    }
+
+    sb = m.scripts
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_countdown(300) + sb.a_start_timer(1, 60) + sb.a_start_timer(2, 150) + sb.a_start_timer(3, 225) + sb.a_start_timer(4, 300))
+    sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_send_reinf(1, 1, 2, 1, 0))
+    sb.add(sb.c_timer(2), sb.a_phrase(2) + sb.a_send_planes(1, ssm_tool.PLANE_BOMBER, 2, 1, 0) + sb.a_send_planes(0, ssm_tool.PLANE_FIGHTER, 2, 1, 0) + sb.a_send_reinf(1, 0, 3, 1, 0))
+    sb.add(sb.c_timer(3), sb.a_phrase(3) + sb.a_send_reinf(0, 2, 0, 1, 0))
+    sb.add(sb.c_timer(4), sb.a_autosave() + sb.a_set_cell(0, 1) + sb.a_camera(2) + sb.a_dialog(4))
+
+    win_cond = sb.c_or(
+        sb.c_and(sb.c_cell_eq(0, 1), sb.c_units_in_loc_player_gt(0, 2, 5)),
+        sb.c_units_of_player_lt(1, 3),
+    )
+    add_standard_end_triggers(m, 5, 6, win_cond)
+    m.build_ssm(OUT_DIST / "Libya 1942 - Bir Hakeim.ssm")
+
+
+# ===========================================================================
+# 8. FINLAND 1940 — Raate Road: The Motti Trap (Winter Scheme=1)
+# ===========================================================================
+def build_finland_raate(base_unames, custom_ids, cat, tpl_players):
+    terrain = mission_lib.create_winter_terrain(GAME_DIR / "maps" / "single" / "Desert.ssm", size=128, seed=1940)
+    m = mission_lib.MissionAssembler(
+        "Finland 1940 - Raate Road",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="Finnish 9th Division",
+            p1_name="Soviet 44th Division",
+            p0_fighter="bf-109",
+            p0_bombs=(1, 2, 240),
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "FINLAND 1940 — BATTLE OF THE RAATE ROAD (1 - 7 January 1940)\n"
+        "Winter War, Suomussalmi: At -40C, the road-bound Soviet 44th Division\n"
+        "stretches down the narrow forest track. Your outnumbered Finnish ski troops\n"
+        "and Sissi AT hunters can maneuver through the parallel forest ski trails\n"
+        "to slice the column into isolated 'motti' pockets!\n\n"
+        "Primary Objectives:\n"
+        "1. Ambush the Raate Road at all 3 pockets (West, Haukila Center, East).\n"
+        "2. Destroy the immobilized Soviet tanks, artillery, and supply column.\n\n"
+        "Hint: Vehicles cannot leave the snow-cleared roads; flank through the N/S forest trails!"
+    )
+
+    m.phrases = {
+        0: "RAATE ROAD, JAN 1940 (-40C): The Soviet 44th Division is trapped on the single forest road! Strike from the North & South ski trails and slice them into mottis!",
+        1: "WEST MOTTI ENGAGED! Soviet tanks bogged in deep snow cannot flank!",
+        2: "SOVIET RELIEF COLUMN: Heavy T-26 & KV armor trying to force the East road!",
+        3: "SISSI REINFORCEMENTS: Fresh Finnish ski hunters and 50mm AT guns arriving on the Northern trail!",
+        4: "MOTTI VICTORY! The Soviet 44th Division is shattered along the Raate Road!",
+        5: "DEFEAT: Our Finnish detachments were overwhelmed in the snow.",
+    }
+
+    m.zones.paint_circle(1, 64, 63, 12)   # Haukila Center Motti
+    m.zones.paint_circle(2, 26, 63, 10)   # West Motti
+    m.zones.paint_circle(3, 100, 63, 10)  # East Motti
+
+    m.set_flag(0, 64, 24, owner=16)   # North ski trail entry
+    m.set_flag(1, 118, 63, owner=1)   # East Soviet entry
+
+    # Player Finnish detachments hidden along North (y=26) & South (y=98) ski trails
+    m.spawn_squad(["finn_ski_at"] * 6 + ["dsmguner"] * 6 + ["sniper"] * 3 + ["dofficer"] + ["eminer"] * 2, 26, 26, player=0, grp=1, direction=16, expa=55)
+    m.spawn_squad(["finn_ski_at"] * 6 + ["dsmguner"] * 6 + ["sniper"] * 3 + ["dofficer"] + ["cmedic"], 64, 98, player=0, grp=1, direction=0, expa=55)
+    m.spawn_unit("8cm.mortar", 62, 104, player=0, grp=1, direction=0)
+    m.spawn_unit("pak38l-60", 66, 24, player=0, grp=1, direction=16)
+    m.spawn_unit("maultier", 60, 24, player=0, grp=1)
+    m.spawn_supply_truck("maultier", 68, 102, player=0, grp=1)
+
+    # Road-bound Soviet 44th Division stretched into 3 mottis along y=63
+    for mx, grp_id in [(26, 10), (64, 11), (100, 12)]:
+        m.spawn_unit("t-26", mx - 4, 62, player=1, grp=grp_id, direction=24, expa=20)
+        m.spawn_unit("t-26", mx + 4, 64, player=1, grp=grp_id, direction=24, expa=20)
+        m.spawn_unit("ba64", mx, 60, player=1, grp=grp_id, direction=24)
+        m.spawn_unit("zis-5", mx + 2, 66, player=1, grp=grp_id, direction=24)
+        m.spawn_unit("53-k", mx - 2, 66, player=1, grp=grp_id, direction=24)
+        m.spawn_squad(["rguner"] * 7 + ["rsmguner"] * 3 + ["rofficer"], mx, 63, player=1, grp=grp_id, direction=24, expa=15)
+
+    m.add_support_convoy(0, [("kv", 13, 1), ("t-26", 13, 3), ("rguner", 13, 6)], player=1, expa=25)
+    m.add_support_convoy(1, [("finn_ski_at", 2, 6), ("dsmguner", 2, 6), ("sniper", 2, 2), ("pak38l-60", 2, 2)], player=0, expa=60, include_ammo_truck="maultier")
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_TANK_GUARD, "zone1": 2, "zone2": 2},
+        11: {"ai": ssm_tool.AI_TANK_GUARD, "zone1": 1, "zone2": 1},
+        12: {"ai": ssm_tool.AI_TANK_GUARD, "zone1": 3, "zone2": 3},
+        13: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+    }
+
+    sb = m.scripts
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 130) + sb.a_start_timer(2, 210))
+    sb.add(sb.c_units_in_loc_player_gt(0, 2, 2), sb.a_phrase(1))
+    sb.add(sb.c_timer(1), sb.a_phrase(2) + sb.a_send_reinf(1, 0, 1, 3, 0))
+    sb.add(sb.c_timer(2), sb.a_autosave() + sb.a_phrase(3) + sb.a_send_reinf(0, 1, 0, 1, 0))
+
+    add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 3))
+    m.build_ssm(OUT_DIST / "Finland 1940 - Raate Road.ssm")
+
+
+# ===========================================================================
+# 9. CHINA 1942 — Third Battle of Changsha: Magnetic Warfare
+# ===========================================================================
+def build_china_changsha(base_unames, custom_ids, cat, tpl_players):
+    terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "mplay" / "(2x2) Cross.smm")
+    m = mission_lib.MissionAssembler(
+        "China 1942 - Changsha",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="NRA 9th War Zone",
+            p1_name="Japanese 11th Army",
+            p0_fighter="curtiss.warhawk",
+            p0_inter=(2, 0, 180),
+            p1_bomber="g-3m",
+            p1_fighter="a-6m",
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "CHINA 1942 — THIRD BATTLE OF CHANGSHA (24 Dec 1941 - 15 Jan 1942)\n"
+        "Hunan Province: Using General Xue Yue's 'Magnetic Warfare', the 10th Corps\n"
+        "fortifies Changsha's central river crossroads while drawing the Japanese\n"
+        "11th Army deep into an urban trap before flanking armies snap it shut!\n\n"
+        "Primary Objectives:\n"
+        "1. Hold the central Changsha urban core (Zone 1) until the flanking armies\n"
+        "   arrive behind the Japanese advance.\n"
+        "2. Encircle and destroy the trapped Japanese 11th Army columns."
+    )
+
+    m.phrases = {
+        0: "CHANGSHA, JAN 1942: General Xue Yue's orders—hold the central urban core! Let the Japanese overextend across the rivers into our trap!",
+        1: "THE ENEMY IS INSIDE THE CITY PERIMETER! Hold every street block until the flanking armies close the horseshoe!",
+        2: "HORSESHOE CLOSED! Flanking Chinese armies with armor and AT guns are cutting off the Japanese retreat from the North and West!",
+        3: "VICTORY AT CHANGSHA! The first major Allied victory in Asia after Pearl Harbor!",
+        4: "DEFEAT: Changsha has fallen to the 11th Army.",
+    }
+
+    m.zones.paint_circle(1, 128, 128, 18)  # Central Changsha city core
+    m.zones.paint_circle(2, 190, 62, 16)   # NE Japanese crossing
+    m.zones.paint_circle(3, 62, 190, 16)   # SW Japanese crossing
+
+    m.set_flag(0, 26, 26, owner=16)    # NW flanking Chinese army
+    m.set_flag(1, 228, 228, owner=16)  # SE flanking Chinese army
+    m.set_flag(2, 240, 40, owner=1)    # NE Japanese wave
+    m.set_flag(3, 24, 224, owner=1)    # SW Japanese wave
+
+    # Player 10th Corps inside Changsha urban core (128, 128)
+    m.spawn_squad(["china_10corps"] * 12 + ["rhmg"] * 4 + ["rats"] * 4 + ["rofficer"] * 2 + ["eminer"] * 2 + ["cmedic"], 128, 128, player=0, grp=1, expa=45)
+    m.spawn_unit("82mm", 122, 124, player=0, grp=1)
+    m.spawn_unit("82mm", 134, 132, player=0, grp=1)
+    m.spawn_unit("zis-3", 124, 134, player=0, grp=1)
+    m.spawn_unit("zis-3", 134, 122, player=0, grp=1)
+    m.spawn_unit("t-26", 128, 120, player=0, grp=1)
+    m.spawn_supply_truck("zis-5", 126, 128, player=0, grp=1)
+    m.spawn_supply_truck("zis-5", 130, 128, player=0, grp=1)
+
+    m.paint_minefield(104, 104, 152, 110, mine_type=1, density=0.25, seed=1942)
+
+    # Japanese 11th Army spearheads pushing from NE & SW
+    for (jx, jy, gid, d) in [(190, 62, 10, 20), (62, 190, 11, 4)]:
+        m.spawn_unit("2597.chi-kha", jx, jy, player=1, grp=gid, direction=d, expa=25)
+        m.spawn_unit("type3.chi-noo", jx + 4, jy + 3, player=1, grp=gid, direction=d, expa=25)
+        m.spawn_unit("75mount", jx - 3, jy + 4, player=1, grp=gid, direction=d)
+        m.spawn_squad(["jguner"] * 10 + ["jsmguner"] * 5 + ["jofficer"], jx, jy, player=1, grp=gid, direction=d, expa=20)
+
+    # Support waves
+    m.add_support_convoy(0, [("2597.chi-kha", 12, 3), ("jguner", 12, 10), ("jsmguner", 12, 4)], player=1, expa=25)
+    m.add_support_convoy(1, [("china_10corps", 2, 10), ("t-26", 2, 3), ("zis-3", 2, 2), ("rats", 2, 3)], player=0, expa=45, include_ammo_truck="zis-5")
+    m.add_support_convoy(2, [("china_10corps", 3, 8), ("t-34", 3, 2), ("rhmg", 3, 2)], player=0, expa=45)
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+        11: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+        12: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+    }
+
+    sb = m.scripts
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 120) + sb.a_start_timer(2, 210))
+    sb.add(sb.c_or(sb.c_units_in_loc_player_gt(1, 1, 2), sb.c_timer(1)), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 2, 1, 0))
+    sb.add(sb.c_timer(2), sb.a_autosave() + sb.a_dialog(2) + sb.a_send_reinf(0, 1, 0, 1, 0) + sb.a_send_reinf(0, 2, 1, 1, 0))
+
+    add_standard_end_triggers(m, 3, 4, sb.c_units_of_player_lt(1, 4))
+    m.build_ssm(OUT_DIST / "China 1942 - Changsha.ssm")
+
+
+# ===========================================================================
+# 10. NEW GUINEA 1942 — Milne Bay: Mud & Kittyhawks
+# ===========================================================================
+def build_milne_bay(base_unames, custom_ids, cat, tpl_players):
+    terrain = ssm_tool.extract_terrain_chunks(GAME_DIR / "maps" / "single" / "BigLanding.ssm")
+    m = mission_lib.MissionAssembler(
+        "New Guinea 1942 - Milne Bay",
+        terrain,
+        base_unames,
+        custom_ids,
+        cat,
+        default_players(
+            p0_name="Australian 7th/18th Bde",
+            p1_name="Japanese SNLF",
+            p0_fighter="curtiss.warhawk",
+            p0_inter=(3, 0, 160),
+            p0_bombs=(2, 2, 200),
+            p1_bomber="g-3m",
+            p1_fighter="a-6m",
+        ),
+        tpl_players,
+    )
+
+    m.briefing = (
+        "NEW GUINEA 1942 — BATTLE OF MILNE BAY (25 Aug - 7 Sept 1942)\n"
+        "Papua New Guinea: Defend the muddy coastal airstrips against Imperial\n"
+        "Japanese Special Naval Landing Forces (SNLF) and Type 95 Ha-Go light tanks\n"
+        "landing from the eastern coast, then counterattack with the 18th Brigade!\n\n"
+        "Primary Objectives:\n"
+        "1. Repel the Japanese night banzai assault on Airstrip No. 3.\n"
+        "2. Counterattack east with 18th Brigade reinforcements and clear the coast."
+    )
+
+    m.phrases = {
+        0: "MILNE BAY, AUG 1942: Japanese SNLF marines and Ha-Go tanks have landed on the eastern beaches! Hold Airstrip No. 3!",
+        1: "BANZAI CHARGE! Japanese marines and Type 95 Ha-Go light tanks rushing Airstrip No. 3 in the mud!",
+        2: "RAAF KITTYHAWKS SCRAMBLED! Air support strafing the eastern landing barges!",
+        3: "18TH BRIGADE ARRIVED! Veteran Australian Diggers & Stuart tanks joining the counterattack—push to the beaches!",
+        4: "VICTORY AT MILNE BAY! The first undisputed land defeat of the Japanese Army in WWII!",
+        5: "DEFEAT: The Milne Bay airstrips have been lost.",
+    }
+
+    m.zones.paint_circle(1, 90, 128, 16)   # Airstrip No. 3 defense line
+    m.zones.paint_circle(2, 146, 128, 16)  # Eastern Beachhead
+    m.zones.paint_circle(3, 36, 128, 14)   # Western Base
+
+    m.set_flag(0, 16, 128, owner=16)   # West 18th Bde entry
+    m.set_flag(1, 152, 46, owner=1)    # NE beach landing
+    m.set_flag(2, 152, 210, owner=1)   # SE beach landing
+
+    # Player Australian 7th Brigade at Airstrip No. 3 (x=90, y=128)
+    m.spawn_squad(["aif_jungle"] * 10 + ["eguner"] * 6 + ["piat"] * 3 + ["eofficer"] * 2 + ["eminer"] * 2 + ["cmedic"], 90, 128, player=0, grp=1, direction=8, expa=45)
+    m.spawn_unit("25p", 76, 124, player=0, grp=1, direction=8)
+    m.spawn_unit("25p", 76, 134, player=0, grp=1, direction=8)
+    m.spawn_unit("vickers.f", 98, 120, player=0, grp=1, direction=8)
+    m.spawn_unit("vickers.f", 98, 136, player=0, grp=1, direction=8)
+    m.spawn_unit("universal.mkll", 86, 128, player=0, grp=1, direction=8)
+    m.spawn_supply_truck("bedford", 70, 128, player=0, grp=1)
+
+    m.paint_minefield(104, 114, 110, 142, mine_type=1, density=0.30, seed=1942)
+
+    # Japanese SNLF + Type 95 Ha-Go landing force on eastern coast
+    m.spawn_unit("2595.kha-go", 142, 120, player=1, grp=10, direction=24, expa=25)
+    m.spawn_unit("2595.kha-go", 144, 134, player=1, grp=10, direction=24, expa=25)
+    m.spawn_squad(["jguner"] * 10 + ["jsmguner"] * 6 + ["kamikaze"] * 3 + ["jofficer"], 146, 128, player=1, grp=10, direction=24, expa=30)
+    m.spawn_squad(["jguner"] * 6 + ["jhmg"] * 2 + ["type.01"], 150, 146, player=1, grp=11, direction=24, expa=25)
+
+    m.add_support_convoy(0, [("jguner", 12, 8), ("jsmguner", 12, 6), ("2595.kha-go", 12, 2)], player=1, expa=25)
+    m.add_support_convoy(1, [("aif_jungle", 2, 10), ("stuart", 2, 3), ("25p", 2, 1), ("piat", 2, 3)], player=0, expa=50, include_ammo_truck="bedford")
+
+    m.groups = {
+        10: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+        11: {"ai": ssm_tool.AI_SOLD_GUARD, "zone1": 2, "zone2": 2},
+        12: {"ai": ssm_tool.AI_TANK_FOLLOW, "zone1": 1, "zone2": 1},
+    }
+
+    sb = m.scripts
+    sb.add(sb.c_mist(), sb.a_camera(1) + sb.a_dialog(0) + sb.a_start_timer(1, 90) + sb.a_start_timer(2, 150) + sb.a_start_timer(3, 220))
+    sb.add(sb.c_timer(1), sb.a_phrase(1) + sb.a_send_reinf(1, 0, 1, 1, 0))
+    sb.add(sb.c_timer(2), sb.a_phrase(2) + sb.a_send_planes(0, ssm_tool.PLANE_FIGHTER, 2, 2, 0))
+    sb.add(sb.c_timer(3), sb.a_autosave() + sb.a_dialog(3) + sb.a_send_reinf(0, 1, 0, 2, 0))
+
+    add_standard_end_triggers(m, 4, 5, sb.c_units_of_player_lt(1, 4))
+    m.build_ssm(OUT_DIST / "New Guinea 1942 - Milne Bay.ssm")
+
+
+def build_all() -> None:
+    OUT_DIST.mkdir(parents=True, exist_ok=True)
+    custom_ids = [spec[0] for spec in build_mod.CUSTOM_UNIT_SPECS]
+    cat = mission_lib.load_unit_catalog()
+
+    _, _, one_ch = ssm_tool.load_raw_chunks(GAME_DIR / "maps" / "single" / "OneProblem.ssm")
+    base_unames = ssm_tool.parse_unames(one_ch["I-UNAMES"])
+    tpl_players = one_ch["I-PLAYERS"]
+
+    builders = [
+        build_india_1,
+        build_india_2,
+        build_india_3,
+        build_israel_1,
+        build_israel_2,
+        build_eritrea_keren,
+        build_libya_bir_hakeim,
+        build_finland_raate,
+        build_china_changsha,
+        build_milne_bay,
+    ]
+    for fn in builders:
+        fn(base_unames, custom_ids, cat, tpl_players)
+        print(f"Built {fn.__name__}")
+
+    built = sorted(OUT_DIST.glob("*.ssm"))
+    print(f"\nSuccessfully generated {len(built)} single-player missions in {OUT_DIST}:")
+    for p in built:
+        print(f"  {p.name:38s} ({p.stat().st_size:,} bytes)")
+
+
+if __name__ == "__main__":
+    build_all()

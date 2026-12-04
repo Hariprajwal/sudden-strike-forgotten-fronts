@@ -1,0 +1,847 @@
+UNIT_150MM.JAPANESE_NAME       150mm howitzer
+UNIT_150MM.LONGRANGE_NAME      150mm long range howitzer
+UNIT_160MM.MORTAR_NAME         7-17 mortar,160mm
+UNIT_17P_NAME                  QF 17pdr
+UNIT_2589.OZU_NAME             2589 Ozu
+UNIT_2592_NAME                 2592
+UNIT_2592.TK_NAME              2592 TK
+UNIT_2593.AGIT_NAME            2593 Sumida
+UNIT_2593.SUMIDA_NAME          2593 Sumida
+UNIT_2595.HO-GI_NAME           2595 Ho-gi
+UNIT_2595.KHA-GO_NAME          2595 Kha-go
+UNIT_2597.CHI-KHA_NAME         2597 Chi-Kha
+UNIT_2597.SINKHOTO_NAME        2597 Sinkhoto
+UNIT_2597.TE-KE_NAME           2597 Te-ke
+UNIT_2598.SO-DA_NAME           2598 So-da
+UNIT_25P_NAME                  25 pdr. MKII field howitzer
+UNIT_280MM.4CAPONIER_NAME      280mm cannon
+UNIT_52-K_NAME                 85mm 52-k AA gun mod.1939
+UNIT_53-K_NAME                 45mm AT gun 53-K mod.1937
+UNIT_70MMLIGHT_NAME            70mm infantry howitzer
+UNIT_75MOUNT_NAME              75mm mountain gun
+UNIT_77FIELDGUN_NAME           77mm field gun
+UNIT_82MM_NAME                 82mm 
+UNIT_82MM.SMOKE_NAME           Smoke screen
+UNIT_87T_NAME                  105mm howitzer
+UNIT_87T1_NAME                 BM-13 Katyusha RL
+UNIT_87T2_NAME                 85mm AA gun
+UNIT_88MMFLAK_NAME             88mm Flak mod. 37
+UNIT_8CM.MORTAR_NAME           8cm Gr.W 34
+UNIT_8CM.SMOKE_NAME            Smoke screen
+UNIT___TESTPORTAL_NAME         TEST PORTAL
+UNIT_A-6M_NAME                 A-6M Zero fighter
+UNIT_AGUNER_NAME               Texas rifleman
+UNIT_AHMG_NAME                 Heavy machinegunner,7.62 M1918A2
+UNIT_AMMO.BOX_NAME             Ammo
+UNIT_AMORTAR_NAME              M19 60mm mortar
+UNIT_AOFFICER_NAME             US officer
+UNIT_AONARMOR_NAME             Infantry
+UNIT_APILOT_NAME               American pilot
+UNIT_ART_NAME                  art
+UNIT_ARTHMG_NAME               art
+UNIT_ASMGUNER_NAME             Tommy-gunner
+UNIT_ATANKER_NAME              Tanker
+UNIT_ATANKIST_NAME             American crew
+UNIT_AUDAX_NAME                Hawker AUDAX recon plane
+UNIT_B-17C_NAME                B-17C bomber
+UNIT_B-17C_AGIT_NAME           B-17C agent
+UNIT_B1_NAME                   B1 bis
+UNIT_B_C47_NAME                C47 supply plane
+UNIT_B_C47B_NAME               C47 transport
+UNIT_B_C47J_NAME               C47 transport
+UNIT_B_JU-52_NAME              Ju-52 delivery plane
+UNIT_B_LI-2_NAME               Li-2 delivery plane
+UNIT_BA64_NAME                 BA-64
+UNIT_BA64.AGIT_NAME            BA-64
+UNIT_BAZOOKA_NAME              Bazooka
+UNIT_BEDFORD_NAME              Bedford QLD
+UNIT_BF-109_NAME               BF-109F fighter
+UNIT_BISHOP_NAME               Bishop SPG
+UNIT_BM-31_NAME                BM-31/Studebaker US6
+UNIT_BMW.R-75_NAME             BMW R-75 with FmW 41
+UNIT_BR-18_NAME                305mm BR-18
+UNIT_BR-5_NAME                 BR-5 mortar (howitzer)
+UNIT_BREDA_NAME                Breda 7.66
+UNIT_C47_NAME                  C-47 transport
+UNIT_C47B_NAME                 C-47 transport
+UNIT_C47J_NAME                 C-47 transport
+UNIT_CALLIOPE_NAME             M4 Sherman/Calliope RL
+UNIT_CHAFFEE_NAME              M24 Chaffee
+UNIT_CHURCHILL_NAME            MKIV Churchill (A22)
+UNIT_CHURCHILLR_NAME           Churchill Crocodile (lend-lease)
+UNIT_CMEDIC_NAME               Medic
+UNIT_COMET_NAME                A34 Comet
+UNIT_COMMANDO_NAME             Commando
+UNIT_CREW_NAME                 Crew
+UNIT_CRUS_AA.MKL_NAME          Crusader AA Mk I
+UNIT_CRUS_AA.MKLL_NAME         Crusader AA Mk II
+UNIT_CRUSADER_NAME             MK VI Crusader (A15)
+UNIT_CURTISS.WARHAWK_NAME      Curtiss P-40 Warhawk fighter
+UNIT_D-1_NAME                  D-1 152mm howitzer
+UNIT_DAIMLER.MKL_NAME          Daimler Mk I
+UNIT_DFLAMER_NAME              German flamethrower,FmW41
+UNIT_DGENERAL_NAME             General
+UNIT_DGUNER_NAME               German rifleman
+UNIT_DHMG_NAME                 Heavy machinegunner,7.92 MG42
+UNIT_DINGO.JEEP_NAME           Daimler Dingo MKII scout car
+UNIT_DOFFICER_NAME             German officer
+UNIT_DONARMOR_NAME             Infantry
+UNIT_DPILOT_NAME               German pilot
+UNIT_DS39_NAME                 DS39
+UNIT_DSMGUNER_NAME             Submachinegunner
+UNIT_DTANKER_NAME              Tanker
+UNIT_DTANKIST_NAME             German crew
+UNIT_EGUNER_NAME               British rifleman
+UNIT_EMINER_NAME               Sapper
+UNIT_EOFFICER_NAME             British officer
+UNIT_EONARMOR_NAME             Infantry
+UNIT_EPILOT_NAME               British pilot
+UNIT_ESMGUNER_NAME             British submachinegunner
+UNIT_ETANKER_NAME              Tanker
+UNIT_ETANKIST_NAME             British crew
+UNIT_FATG_NAME                 French tank hunter,Swiss Oerlikon 20mm
+UNIT_FELDHAUBITZE.18_NAME      Feldhaubitze 18,105mm
+UNIT_FERDINAND_NAME            Ferdinand (Elefant)
+UNIT_FONARMOR_NAME             Infantry
+UNIT_FTANKIST_NAME             French crew
+UNIT_FUEL_NAME                 fuel
+UNIT_FUEL.BOX_NAME             Fuel
+UNIT_FW-189_NAME               FW-189 Eule scout
+UNIT_FW190_NAME                FW190A-1 fighter
+UNIT_G-3M_NAME                 G-3M bomber
+UNIT_G-3M.AGIT_NAME            G-3M agent
+UNIT_GATS_NAME                 German tank hunter,PzB 39
+UNIT_GAZ.67.JEEP_NAME          GAZ-67
+UNIT_GERMAN.CUTTER_NAME        Gunboat
+UNIT_GERMAN.LANDING_NAME       Landing ship
+UNIT_GMC.353.MED_NAME          GMC CCKW-353 6x6 mobile hospital
+UNIT_GMC.CCKW.353_NAME         GMC CCKW-353 6x6
+UNIT_GREYHOUND_NAME            M8 Greyhound
+UNIT_GREYHOUND.AGIT_NAME       M8 Greyhound
+UNIT_HE-111_NAME               HE-111 bomber
+UNIT_HE_111_AGIT_NAME          HE-111 agent
+UNIT_HELLCAT_NAME              M18 Hellcat
+UNIT_HETZER_NAME               Hetzer
+UNIT_HO-NI_NAME                Ho-ni
+UNIT_HO-NI.LL_NAME             Ho-ni II howitzer
+UNIT_HO-NI.LLL_NAME            Ho-ni III
+UNIT_HO-RO_NAME                Ho-ro
+UNIT_HORCH_NAME                Horch limousine
+UNIT_HOTCHKISS_NAME            13.2 Hotchkiss
+UNIT_HOUSE_NAME                Building
+UNIT_HUMBER_NAME               Humber Mk I APC
+UNIT_HUMBER.AGIT_NAME          Humber agitation vehicle
+UNIT_HUMMEL_NAME               Hummel
+UNIT_HURRICANE.MK-L_NAME       MK-I Hurricane fighter
+UNIT_I-153_NAME                I-153 as a scout
+UNIT_IL-2_NAME                 IL-2
+UNIT_IONARMOR_NAME             Infantry
+UNIT_IS-2_NAME                 IS-2
+UNIT_ISU-152_NAME              ISU-152
+UNIT_ITANKIST_NAME             Italian crew
+UNIT_JAGDPANTHER_NAME          Jagdpanther
+UNIT_JAGDTIGER_NAME            Jagdtiger
+UNIT_JAK-3_NAME                JAK-3 fighter
+UNIT_JAPAN.CUTTER_NAME         Gunboat
+UNIT_JAPAN.LANDING_NAME        Landing ship
+UNIT_JATS_NAME                 Japanese tank hunter
+UNIT_JGENERAL_NAME             General
+UNIT_JGUNER_NAME               Japanese rifleman
+UNIT_JHMG_NAME                 Heavy machinegunner,7.92 MG34
+UNIT_JMORTAR_NAME              Type 89 (Knee mortar)
+UNIT_JOFFICER_NAME             Japanese officer
+UNIT_JONARMOR_NAME             Infantry
+UNIT_JPILOT_NAME               Japanese pilot
+UNIT_JSMGUNER_NAME             Japanese submachine gunner
+UNIT_JTANKER_NAME              Tanker
+UNIT_JTANKIST_NAME             Japanese crew
+UNIT_JU-52_NAME                JU-52 transport
+UNIT_JU-87_NAME                Ju-87 Stuka
+UNIT_KAMIKAZE_NAME             Kamikaze unit
+UNIT_KAMIKAZE.BOAT_NAME        Kamikaze boat
+UNIT_KANONE.18_NAME            150mm sFH 18
+UNIT_KHA-TO_NAME               Kha-to 300mm mortar
+UNIT_KI-27_NAME                KI-27 fighter
+UNIT_KI-76_NAME                Ki-76 scout
+UNIT_KI-TO_NAME                Ki-to
+UNIT_KOENIGSTIGER_NAME         PzKpfw VI ausf.B Koenigstiger
+UNIT_KUROGAN_NAME              Kurogane Black Medal
+UNIT_KV_NAME                   KV-1
+UNIT_KV-2_NAME                 KV-2
+UNIT_L6.40_NAME                L6/40
+UNIT_LA-5_NAME                 LA-5 fighter
+UNIT_LI-2_NAME                 LI-2 (C-47) transport
+UNIT_LOCOMOTIVE_NAME           Armoured locomotive
+UNIT_LOCOMOTIVE2_NAME          Medium armoured locomotive
+UNIT_M1.87_NAME                Armoured carriage/87
+UNIT_M1.T-34_NAME              Armoured carriage/T34
+UNIT_M15.42_NAME               M15/42
+UNIT_M16_NAME                  M16 multiple gun motor carriage
+UNIT_M1A1_NAME                 M1A1,75mm 
+UNIT_M3A1_NAME                 M3A1 37mm AT gun
+UNIT_M4_NAME                   M4 trailer
+UNIT_M5_NAME                   M5 trailer
+UNIT_M59_NAME                  M59 'Long Tom' howitzer
+UNIT_MACK.NR_NAME              Mack NR 6x6 truck
+UNIT_MATILDA_NAME              MKIIA Matilda
+UNIT_MAULTIER_NAME             Sd.Kfz.3b Maultier
+UNIT_MAULTIER.MED_NAME         Sd.Kfz.3b Maultier mobile hospital
+UNIT_MBV2_NAME                 MBV2
+UNIT_MBV2T_NAME                Artillery,76mm
+UNIT_MG34_NAME                 MG34
+UNIT_MG40_NAME                 7.9 Colt/Browning MG40
+UNIT_MK-LV.MOSQUITO_NAME       MK-IV Mosquito bomber
+UNIT_MODEL.93_NAME             Type 93 IJA
+UNIT_MOEBELWAGEN_NAME          Moebelwagen
+UNIT_MORRIS.C8_NAME            Morris C8 Quadrad
+UNIT_MOSQUITO.AGIT_NAME        Mosquito agent
+UNIT_N1K1_NAME                 N1K1-J Shiden fighter
+UNIT_NEBELWERFER_NAME          Nebelwerfer 41
+UNIT_NEBELWERFER.42_NAME       SdKfz 4/1 Nebelwerfer
+UNIT_O-52_NAME                 O-52 scout
+UNIT_OT-26_NAME                OT-26 flame tank
+UNIT_OT-34_NAME                OT-34 flame tank
+UNIT_P-51_NAME                 P-51 Mustang fighter
+UNIT_P40_NAME                  P40
+UNIT_PAK35-36_NAME             37mm PAK-35/36
+UNIT_PAK38L-60_NAME            50mm PAK-38 L/60
+UNIT_PAK40_NAME                75mm PAK-40
+UNIT_PANTHER_NAME              PzKpfw V Panther
+UNIT_PANZERFAUST_NAME          Panzerfaust 60
+UNIT_PARA_NAME                 Paratrooper
+UNIT_PE-2_NAME                 PE-2 bomber
+UNIT_PE-2_AGIT_NAME            PE-2 agent
+UNIT_PERSHING_NAME             M26.Pershing
+UNIT_PIAT_NAME                 PIAT rifle
+UNIT_PZKPFW.35(T)_NAME         PzKpfw.35(t)
+UNIT_PZKPFW.38(T)_NAME         PzKpfw.38(t)
+UNIT_PZKPFW.L_NAME             PzKpfw.I
+UNIT_PZKPFW.LL_NAME            11PzKpfw.II ausf.L Luchs / AC KwK38
+UNIT_PZKPFW.LLL_NAME           PzKpfw.III ausf.G
+UNIT_PZKPFW.LV.F_NAME          PzKpfw.IV ausf.F
+UNIT_PZKPFW.LV.J_NAME          PzKpfw.IV ausf.J
+UNIT_RAMP_NAME                 Ramp
+UNIT_RATS_NAME                 Soviet tank hunter
+UNIT_RGENERAL_NAME             General
+UNIT_RGUNER_NAME               Soviet rifleman
+UNIT_RHMG_NAME                 Heavy machinegunner,DP 7.62
+UNIT_RMORTAR_NAME              50mm mortar mod.1940
+UNIT_ROFFICER_NAME             Soviet officer
+UNIT_RONARMOR_NAME             Infantry
+UNIT_RPILOT_NAME               Soviet pilot
+UNIT_RSMGUNER_NAME             Soviet submachinegunner
+UNIT_RTANKER_NAME              Tanker
+UNIT_RTANKIST_NAME             Soviet crew
+UNIT_S35_NAME                  S35
+UNIT_SDKFZ.11_NAME             Sd.Kfz.11 maintenance vehicle
+UNIT_SDKFZ.11T_NAME            Sd.Kfz 11 trailer
+UNIT_SDKFZ.222_NAME            Sd.Kfz 222
+UNIT_SDKFZ.231_NAME            Schwerer Panzerspahwagen Sd.Kfz.231
+UNIT_SDKFZ.231-8_NAME          Sd.Kfz.231 (8 rad)
+UNIT_SDKFZ.250.1_NAME          Sd.Kfz.250.1 APC
+UNIT_SDKFZ.251_NAME            Sd.Kfz.251 APC
+UNIT_SDKFZ.303_NAME            Sd.Kfz.303 Springer
+UNIT_SDKFZ.7.FLAK_NAME         Sd.Kfz.7/1 flak
+UNIT_SHERMAN.LLL_NAME          M4A2 Sherman III
+UNIT_SHERMAN.V_NAME            M4A4 Sherman V
+UNIT_SHIP_E_NAME               Erebus,sea monitor ship
+UNIT_SHIP_E_TURRET_NAME        Main calibre, 8/50
+UNIT_SHIP_E_TURRET1_NAME       45mm
+UNIT_SHIP_E_TURRET2_NAME       AA gun 37mm
+UNIT_SHIP_J_NAME               Minekaze,destroyer ship
+UNIT_SHIP_J_TURRET_NAME        100mm artillery
+UNIT_SHIP_J_TURRET1_NAME       Anti-Aircraft post,45mm
+UNIT_SHIP_L_NAME               Khassan,monitor ship,
+UNIT_SHIP_L_TURRET_NAME        Main calibre,130mm
+UNIT_SHIP_L_TURRET1_NAME       AA post,45mm
+UNIT_SHIP_L_TURRET2_NAME       AA gun,76mm
+UNIT_SHIP_V186_NAME            Klaus von Bevern,destroyer ship
+UNIT_SHIP_V186_T_NAME          Main calibre,2x13cm
+UNIT_SHIP_V186_T1_NAME         Artillery,7.5cm
+UNIT_SHIP_V186_T2_NAME         Air defence,2x3.7cm
+UNIT_SNIPER_NAME               Sniper
+UNIT_SOVIET.CUTTER_NAME        Gunboat
+UNIT_SOVIET.LANDING_NAME       Landing ship
+UNIT_SPARE.PARTS_NAME          Spare parts
+UNIT_SPITFIRE.MK-XVL_NAME      Spitfire MK-XVIII fighter
+UNIT_SS_NAME                   Japanese repair vehicle
+UNIT_STEYERZUG_NAME            Steyer/PaK 38
+UNIT_STEYERZUG1_NAME           Steyer/Wirbelwind
+UNIT_STEYERZUG1T_NAME          Wirbelwind
+UNIT_STEYERZUGT_NAME           5cm PAK 38
+UNIT_STUART_NAME               M5 Stuart
+UNIT_STUG40G_NAME              StuG 40 ausf.G
+UNIT_STURMTIGER_NAME           Sturmtiger
+UNIT_SU-85_NAME                SU-85
+UNIT_T-26_NAME                 T-26
+UNIT_T-28_NAME                 T-28
+UNIT_T-34_NAME                 T-34-76
+UNIT_T-34-85_NAME              T-34-85
+UNIT_T-34T_NAME                T-34 gun tower
+UNIT_T-35_NAME                 T-35
+UNIT_T-70_NAME                 T-70
+UNIT_T-90_NAME                 T-90 AA tank
+UNIT_TANKWAGON_NAME            Tanker
+UNIT_TETRARCH_NAME             MK VII Tetrarch
+UNIT_TIGER_NAME                PzKpfw.VI E Tiger
+UNIT_TIZ-AM-600_NAME           TIZ-AM-600
+UNIT_TM1.180_NAME              TM-1-180
+UNIT_TM1.180T_NAME             TM-1-180
+UNIT_TM3.12_NAME               TM-3-12
+UNIT_TM3.12T_NAME              TM-3-12
+UNIT_TYPE.01_NAME              47mm AT gun
+UNIT_TYPE.88_NAME              Type 88 AA gun,75mm
+UNIT_TYPE.94_NAME              Type 94/Isuzu
+UNIT_TYPE1.CHI-KHE_NAME        Type I Chi-Khe
+UNIT_TYPE1.KHO-KI_NAME         Type I Kho-ki
+UNIT_TYPE3.CHI-NOO_NAME        Type 3 Chi-Nu
+UNIT_UNIVERSAL.MKLL_NAME       Universal carrier Mk.II
+UNIT_US.CUTTER_NAME            Gunboat
+UNIT_US.LANDING_NAME           Landing ship
+UNIT_V2_NAME                   V2 site
+UNIT_VALENTINE_NAME            MKIII Valentine
+UNIT_VICKERS.F_NAME            Vickers-F
+UNIT_VWCUBEL.JEEP_NAME         VW Kuebelwagen
+UNIT_WALKING.STUKA_NAME        SdKfz.251/1 Ausf.D  Stuka zu Fuss
+UNIT_WIRBELWIND_NAME           Wirbelwind
+UNIT_WMB_LEASED.JEEP_NAME      Wyllis MB/Lend-lease
+UNIT_WOLVERINE_NAME            M10 Wolverine
+UNIT_WYLLIS.MB.JEEP_NAME       Wyllis MB
+UNIT_ZIS-3_NAME                ZIS-3 76.2mm divisional AT gun M.1942 
+UNIT_ZIS-5_NAME                ZIS-5
+UNIT_ZIS-5.MED_NAME            ZIS-5 mobile hospital
+UNIT_ZUNDAPP.KS750_NAME        Zundapp KS-750
+CLASS_NATION_AMERICAN          US
+CLASS_NATION_BRITISH           UK
+CLASS_NATION_FRENCH            FR
+CLASS_NATION_GERMAN            DE
+CLASS_NATION_ITALIAN           IT
+CLASS_NATION_JAPANESE          JP
+CLASS_NATION_RUSSIAN           RU
+CLASS_NATION_OTHER             other
+CLASS_TYPE_APC                 APCs
+CLASS_TYPE_CAR                 cars
+CLASS_TYPE_SOLD                infantry
+CLASS_TYPE_AT                  AT
+CLASS_TYPE_RAIL                trains
+CLASS_TYPE_SHIP                ships
+CLASS_TYPE_PLANE               planes
+CLASS_TYPE_TANK                tanks
+CLASS_TYPE_STUG                SPGs
+CLASS_TYPE_MORTAR              ballistic
+CLASS_TYPE_FURG                trucks
+CLASS_TYPE_SUPPORT             support
+CLASS_TYPE_SPECIAL             special
+CLASS_TYPE_ANTIAIRCRAFT        AA
+CLASS_TYPE_FORTIFICATION       static
+CLASS_TYPE_CREW                crew
+CLASS_TYPE_OTHERTYPES          other
+BLD_NAME_0                     Factory
+BLD_NAME_100                   Lighthouse
+BLD_NAME_103                   Crane
+BLD_NAME_116                   Plant
+BLD_NAME_119                   Flammable!
+BLD_NAME_122                   Hotel
+BLD_NAME_124                   Hotel
+BLD_NAME_127                   Blindage
+BLD_NAME_128                   Station,departure
+BLD_NAME_129                   Station
+BLD_NAME_130                   Station,arrival
+BLD_NAME_133                   Storehouse
+BLD_NAME_134                   Entrance
+BLD_NAME_135                   Personnel only !
+BLD_NAME_136                   Commandant's Office
+BLD_NAME_137                   Mechanics workshop
+BLD_NAME_138                   Mechanics workshop
+BLD_NAME_139                   Commandan's office
+BLD_NAME_142                   Storehouse
+BLD_NAME_144                   Arrival
+BLD_NAME_145                   Station
+BLD_NAME_146                   Departure
+BLD_NAME_149                   Mill
+BLD_NAME_150                   Lawyer's
+BLD_NAME_151                   College
+BLD_NAME_152                   Church
+BLD_NAME_154                   Restaurant
+BLD_NAME_156                   Private house
+BLD_NAME_157                   Chapel
+BLD_NAME_162                   Church of St. Valentine
+BLD_NAME_163                   Gate
+BLD_NAME_164                   Stone wall
+BLD_NAME_165                   Tower
+BLD_NAME_166                   Tower
+BLD_NAME_167                   Stone wall
+BLD_NAME_168                   Stone wall
+BLD_NAME_169                   Gate
+BLD_NAME_170                   Tower
+BLD_NAME_171                   Stone wall
+BLD_NAME_172                   Stone wall
+BLD_NAME_173                   Gate
+BLD_NAME_174                   Stone wall
+BLD_NAME_178                   Cathedral
+BLD_NAME_188                   Mill
+BLD_NAME_191                   Church
+BLD_NAME_192                   Chapel
+BLD_NAME_195                   Barrack
+BLD_NAME_196                   Barrack
+BLD_NAME_197                   Barrack
+BLD_NAME_199                   Guard tower
+BLD_NAME_200                   Shelter
+BLD_NAME_201                   Shelter
+BLD_NAME_202                   Shelter
+BLD_NAME_203                   Shelter
+BLD_NAME_204                   Armoured blindage
+BLD_NAME_205                   Armoured blindage
+BLD_NAME_206                   Armoured blindage
+BLD_NAME_207                   Armoured blindage
+BLD_NAME_208                   Armoured blindage
+BLD_NAME_209                   Armoured blindage
+BLD_NAME_210                   Armoured blindage
+BLD_NAME_211                   Armoured blindage
+BLD_NAME_212                   Shelter
+BLD_NAME_213                   Shelter
+BLD_NAME_214                   Shelter
+BLD_NAME_215                   Shelter
+BLD_NAME_216                   Shelter
+BLD_NAME_217                   Shelter
+BLD_NAME_218                   Shelter
+BLD_NAME_219                   Shelter
+BLD_NAME_220                   Shelter
+BLD_NAME_221                   Shelter
+BLD_NAME_222                   Shelter
+BLD_NAME_223                   Shelter
+BLD_NAME_224                   Restaurant
+BLD_NAME_226                   Stokehold
+BLD_NAME_227                   Barn
+BLD_NAME_228                   Crane
+BLD_NAME_229                   Crane
+BLD_NAME_237                   Crane
+BLD_NAME_238                   Plant
+BLD_NAME_239                   Cathedral
+BLD_NAME_240                   Steel-rolling mill
+BLD_NAME_241                   Steel-rolling mill
+BLD_NAME_242                   Steel workshop
+BLD_NAME_243                   Steel workshop
+BLD_NAME_244                   Garage
+BLD_NAME_245                   Garage
+BLD_NAME_246                   Pipe
+BLD_NAME_247                   Black oil
+BLD_NAME_248                   Oil
+BLD_NAME_249                   Facility
+BLD_NAME_250                   Container
+BLD_NAME_251                   Hangar
+BLD_NAME_252                   Hangar
+BLD_NAME_253                   Laundry
+BLD_NAME_254                   Laundry
+BLD_NAME_255                   Tent
+BLD_NAME_256                   Carriage
+BLD_NAME_257                   Carriage
+BLD_NAME_258                   a pipe
+BLD_NAME_259                   a pipeBuilding
+BLD_NAME_26                    Blindage
+BLD_NAME_260                   a pipeBuilding
+BLD_NAME_261                   a pipeBuilding
+BLD_NAME_262                   aqueduct
+BLD_NAME_263                   T-form pipe
+BLD_NAME_264                   a pipe
+BLD_NAME_265                   a pipe
+BLD_NAME_266                   a pipe
+BLD_NAME_267                   Hostel
+BLD_NAME_268                   Commandant's office
+BLD_NAME_269                   Communal house
+BLD_NAME_27                    Guard tower
+BLD_NAME_270                   Warehouse
+BLD_NAME_271                   Warehouse
+BLD_NAME_272                   Caponier
+BLD_NAME_273                   Caponier
+BLD_NAME_274                   Caponier
+BLD_NAME_275                   Caponier
+BLD_NAME_276                   Hangar
+BLD_NAME_277                   Hangar
+BLD_NAME_278                   Silo
+BLD_NAME_279                   Asylum
+BLD_NAME_280                   Hostel
+BLD_NAME_281                   Communal house
+BLD_NAME_282                   House
+BLD_NAME_283                   House
+BLD_NAME_284                   Installation
+BLD_NAME_285                   Culture dept.
+BLD_NAME_286                   Facility
+BLD_NAME_287                   Prison
+BLD_NAME_288                   Hut
+BLD_NAME_289                   Hut
+BLD_NAME_290                   Kindergarten
+BLD_NAME_291                   House
+BLD_NAME_292                   Country school
+BLD_NAME_293                   House
+BLD_NAME_294                   Refining plant
+BLD_NAME_295                   Hut
+BLD_NAME_296                   Hut
+BLD_NAME_297                   Hut
+BLD_NAME_298                   Hut
+BLD_NAME_299                   Hut
+BLD_NAME_300                   Installation
+BLD_NAME_301                   a pipe
+BLD_NAME_302                   a pipe
+BLD_NAME_303                   a pipe
+BLD_NAME_304                   a pipe
+BLD_NAME_305                   a pipe
+BLD_NAME_308                   WC.Ladies to the left
+BLD_NAME_310                   Hut
+BLD_NAME_314                   Barn
+BLD_NAME_391                   Hartenstein Hotel
+BLD_NAME_64                    Tunnel
+BLD_NAME_65                    Tunnel
+BLD_NAME_66                    Toilet
+BLD_NAME_67                    Barn
+BLD_NAME_68                    Tunnel
+BLD_NAME_69                    Tunnel
+BLD_NAME_70                    Church
+BLD_NAME_71                    Warehouse
+BLD_NAME_76                    Barrack
+BLD_NAME_80                    Chimney
+BLD_NAME_81                    Barn
+BLD_NAME_82                    Barn
+BLD_NAME_83                    Town hall
+BLD_NAME_84                    Intelligence dept.
+BLD_NAME_85                    Security dept.
+BLD_NAME_86                    Hut
+BLD_NAME_87                    School
+BLD_NAME_88                    Fuel
+BLD_NAME_90                    Lift
+BLD_NAME_97                    Storehouse
+BLD_NAME_99                    Ammunition
+BLD_NAME_321                   Hospital
+BLD_NAME_322                   Hospital
+BLD_NAME_323                   Hospital
+BLD_NAME_324                   Hospital
+BLD_NAME_325                   Refinery
+BLD_NAME_333                   Plane factory
+BLD_NAME_334                   Wharf
+BLD_NAME_335                   Wharf
+BLD_NAME_336                   Storage tanks
+BLD_NAME_337                   Storage tanks
+BLD_NAME_338                   Research lab
+BLD_NAME_339                   Research lab
+BLD_NAME_340                   Research lab
+BLD_NAME_341                   Research lab
+BLD_NAME_342                   Research lab
+BLD_NAME_343                   Radio relay station
+BLD_NAME_344                   Workshop
+BLD_NAME_345                   Workshop
+BLD_NAME_346                   Workshop
+BLD_NAME_347                   Workshop
+BLD_NAME_348                   Workshop
+BLD_NAME_349                   Workshop
+BLD_NAME_400                   Storage
+BLD_NAME_446                   Workshop
+BLD_NAME_447                   Workshop
+BLD_NAME_448                   Workshop
+BLD_NAME_449                   Workshop
+BLD_NAME_450                   Workshop
+BLD_NAME_331                   Chimney
+BLD_NAME_332                   Plane factory
+BLD_NAME_329                   Construction
+BLD_NAME_330                   Construction
+BLDB_NAME_0                    Hut
+BLDB_NAME_1                    Cattle-shed
+BLDB_NAME_10                   House
+BLDB_NAME_100                  Lighthouse
+BLDB_NAME_103                  Crane
+BLDB_NAME_11                   House
+BLDB_NAME_12                   House
+BLDB_NAME_13                   House
+BLDB_NAME_14                   Yet Another House
+BLDB_NAME_15                   One More House
+BLDB_NAME_16                   House
+BLDB_NAME_17                   Tent
+BLDB_NAME_18                   Tent
+BLDB_NAME_199                  Guard tower
+BLDB_NAME_2                    House
+BLDB_NAME_200                  Shelter
+BLDB_NAME_201                  Shelter
+BLDB_NAME_202                  Shelter
+BLDB_NAME_203                  Shelter
+BLDB_NAME_212                  Shelter
+BLDB_NAME_213                  Shelter
+BLDB_NAME_214                  Shelter
+BLDB_NAME_215                  Shelter
+BLDB_NAME_216                  Shelter
+BLDB_NAME_217                  Shelter
+BLDB_NAME_218                  Shelter
+BLDB_NAME_219                  Shelter
+BLDB_NAME_220                  Shelter
+BLDB_NAME_221                  Shelter
+BLDB_NAME_222                  Shelter
+BLDB_NAME_223                  Shelter
+BLDB_NAME_227                  Warehouse
+BLDB_NAME_228                  Crane
+BLDB_NAME_229                  Crane
+BLDB_NAME_237                  Crane
+BLDB_NAME_244                  Garage
+BLDB_NAME_245                  Garage
+BLDB_NAME_247                  a plant
+BLDB_NAME_250                  Container
+BLDB_NAME_251                  Hangar
+BLDB_NAME_252                  Hangar
+BLDB_NAME_255                  Tent
+BLDB_NAME_272                  Caponier
+BLDB_NAME_273                  Caponier
+BLDB_NAME_274                  Caponier
+BLDB_NAME_275                  Caponier
+BLDB_NAME_276                  Hangar
+BLDB_NAME_277                  Hangar
+BLDB_NAME_3                    Guard tower
+BLDB_NAME_306                  Fuel tank
+BLDB_NAME_4                    Barn
+BLDB_NAME_5                    Barn
+BLDB_NAME_6                    Barn
+BLDB_NAME_66                   WC
+BLDB_NAME_7                    Barn
+BLDB_NAME_8                    Hut
+BLDB_NAME_9                    House
+BLDB_NAME_90                   Lift
+BLDB_NAME_99                   Ammunition
+BLDB_NAME_321                  Hospital
+BLDB_NAME_322                  Hospital
+BLDB_NAME_323                  Hospital
+BLDB_NAME_324                  Hospital
+BLDB_NAME_325                  Fuel storage
+BLDB_NAME_338                  Research lab
+BLDB_NAME_339                  Research lab
+BLDB_NAME_340                  Research lab
+BLDB_NAME_341                  Research lab
+BLDB_NAME_342                  Research lab
+BLDB_NAME_343                  Radio relay station
+BLDB_NAME_345                  Workshop
+BLDB_NAME_346                  Workshop
+BLDB_NAME_347                  Workshop
+BLDB_NAME_348                  Workshop
+BLDB_NAME_349                  Workshop
+BLDB_NAME_350                  Workshop
+BLDB_NAME_400                  Storage
+BLDB_NAME_446                  Workshop
+BLDB_NAME_447                  Workshop
+BLDB_NAME_448                  Workshop
+BLDB_NAME_449                  Workshop
+BLDB_NAME_450                  Workshop
+BLDB_NAME_332                  Plane factory
+BLDB_NAME_333                  Plane factory
+BLDB_NAME_329                  Construction
+BLDB_NAME_330                  Construction
+BLDB_NAME_331                  Chimney
+BLDB_NAME_334                  Building
+BLDB_NAME_335                  Warehouse
+BLDB_NAME_336                  Refinery
+BLDB_NAME_337                  Refinery
+BLDB_NAME_344                  Factory
+BLDD_NAME_0                    House
+BLDD_NAME_1                    Sietch
+BLDD_NAME_10                   House
+BLDD_NAME_100                  Lighthouse
+BLDD_NAME_103                  Crane
+BLDD_NAME_104                  Hangar
+BLDD_NAME_105                  Hangar
+BLDD_NAME_109                  Tank
+BLDD_NAME_11                   House
+BLDD_NAME_110                  Oil tank
+BLDD_NAME_111                  Oil tank
+BLDD_NAME_112                  Hangar
+BLDD_NAME_113                  Tent
+BLDD_NAME_114                  Tent
+BLDD_NAME_115                  Watch tower
+BLDD_NAME_119                  Tank
+BLDD_NAME_12                   House
+BLDD_NAME_13                   Mosque
+BLDD_NAME_133                  Warehouse
+BLDD_NAME_137                  Workshop
+BLDD_NAME_138                  Workshop
+BLDD_NAME_14                   Yet Another House
+BLDD_NAME_140                  Workshop
+BLDD_NAME_141                  Workshop
+BLDD_NAME_142                  Warehouse
+BLDD_NAME_15                   One More House
+BLDD_NAME_16                   House
+BLDD_NAME_17                   Tent
+BLDD_NAME_18                   Tent
+BLDD_NAME_2                    Guess what's inside
+BLDD_NAME_20                   House
+BLDD_NAME_200                  Shelter
+BLDD_NAME_201                  Shelter
+BLDD_NAME_202                  Shelter
+BLDD_NAME_203                  Shelter
+BLDD_NAME_21                   House
+BLDD_NAME_212                  Shelter
+BLDD_NAME_213                  Shelter
+BLDD_NAME_214                  Shelter
+BLDD_NAME_215                  Shelter
+BLDD_NAME_216                  Shelter
+BLDD_NAME_217                  Shelter
+BLDD_NAME_218                  Shelter
+BLDD_NAME_219                  Shelter
+BLDD_NAME_220                  Shelter
+BLDD_NAME_221                  Shelter
+BLDD_NAME_222                  Shelter
+BLDD_NAME_223                  Shelter
+BLDD_NAME_228                  Crane
+BLDD_NAME_229                  Crane
+BLDD_NAME_237                  Crane
+BLDD_NAME_238                  Building
+BLDD_NAME_240                  Factory
+BLDD_NAME_241                  Factory
+BLDD_NAME_242                  Factory
+BLDD_NAME_243                  Factory
+BLDD_NAME_244                  Garage
+BLDD_NAME_245                  Garage
+BLDD_NAME_246                  Construction
+BLDD_NAME_247                  Refinery
+BLDD_NAME_249                  Construction
+BLDD_NAME_250                  Container
+BLDD_NAME_251                  Hangar
+BLDD_NAME_252                  Hangar
+BLDD_NAME_256                  Box carriage
+BLDD_NAME_257                  Box carriage
+BLDD_NAME_258                  Pipeline
+BLDD_NAME_259                  Pipeline
+BLDD_NAME_26                   Blindage
+BLDD_NAME_260                  Pipeline
+BLDD_NAME_261                  Pipeline
+BLDD_NAME_262                  Pipeline
+BLDD_NAME_263                  Pipeline
+BLDD_NAME_264                  Pipeline
+BLDD_NAME_265                  Pipeline
+BLDD_NAME_266                  Pipeline
+BLDD_NAME_27                   Gard tower
+BLDD_NAME_272                  Caponier
+BLDD_NAME_273                  Caponier
+BLDD_NAME_274                  Caponier
+BLDD_NAME_275                  Caponier
+BLDD_NAME_276                  Hangar
+BLDD_NAME_277                  Hangar
+BLDD_NAME_278                  Storage
+BLDD_NAME_28                   Bunker
+BLDD_NAME_284                  Crane
+BLDD_NAME_286                  Workshop
+BLDD_NAME_287                  Prison
+BLDD_NAME_29                   Bunker
+BLDD_NAME_294                  Installation
+BLDD_NAME_3                    House
+BLDD_NAME_30                   Bunker
+BLDD_NAME_300                  Installation
+BLDD_NAME_301                  Pipeline
+BLDD_NAME_302                  Pipeline
+BLDD_NAME_303                  Pipeline
+BLDD_NAME_304                  Pipeline
+BLDD_NAME_305                  Pipeline
+BLDD_NAME_306                  Fuel tank
+BLDD_NAME_307                  Fuel tank
+BLDD_NAME_31                   Bunker
+BLDD_NAME_33                   Fuel tank
+BLDD_NAME_35                   Fuel tank
+BLDD_NAME_36                   Fuel tank
+BLDD_NAME_37                   Pyramid
+BLDD_NAME_38                   Pyramid
+BLDD_NAME_4                    Barn
+BLDD_NAME_5                    Barn
+BLDD_NAME_6                    Barn
+BLDD_NAME_7                    Barn
+BLDD_NAME_77                   Construction
+BLDD_NAME_78                   Chimney
+BLDD_NAME_8                    Hut
+BLDD_NAME_80                   Chimney
+BLDD_NAME_81                   Construction
+BLDD_NAME_82                   Gas balloons
+BLDD_NAME_83                   Car
+BLDD_NAME_84                   Cistern
+BLDD_NAME_86                   Gas balloons
+BLDD_NAME_88                   Large oil tank
+BLDD_NAME_9                    House
+BLDD_NAME_90                   Lift
+BLDD_NAME_91                   Elevation pump
+BLDD_NAME_92                   Tanks
+BLDD_NAME_93                   Lift
+BLDD_NAME_94                   Construction
+BLDD_NAME_97                   Post office
+BLDD_NAME_98                   Workshop
+BLDD_NAME_99                   Ammunition
+BLDD_NAME_332                  Plane factory
+BLDD_NAME_333                  Plane factory
+BLDD_NAME_321                  Hospital
+BLDD_NAME_322                  Hospital
+BLDD_NAME_323                  Hospital
+BLDD_NAME_324                  Hospital
+BLDD_NAME_325                  Fuel storage
+BLDD_NAME_334                  Building
+BLDD_NAME_335                  Warehouse
+BLDD_NAME_336                  Refinery
+BLDD_NAME_337                  Refinery
+BLDD_NAME_338                  Research lab
+BLDD_NAME_339                  Research lab
+BLDD_NAME_340                  Research lab
+BLDD_NAME_341                  Research lab
+BLDD_NAME_342                  Research lab
+BLDD_NAME_343                  Radio relay station
+BLDD_NAME_344                  Factory
+BLDD_NAME_345                  Workshop
+BLDD_NAME_346                  Workshop
+BLDD_NAME_347                  Workshop
+BLDD_NAME_348                  Workshop
+BLDD_NAME_349                  Workshop
+BLDD_NAME_350                  Workshop
+BLDD_NAME_400                  Storage
+BLDD_NAME_446                  Workshop
+BLDD_NAME_447                  Workshop
+BLDD_NAME_448                  Workshop
+BLDD_NAME_449                  Workshop
+BLDD_NAME_450                  Workshop
+BLDD_NAME_329                  Construction
+BLDD_NAME_330                  Construction
+BLDD_NAME_331                  Chimney
+BLDW_NAME_10                   Hut
+BLDW_NAME_107                  Bunker
+BLDW_NAME_108                  Bunker
+BLDW_NAME_109                  Bunker
+BLDW_NAME_110                  Bunker
+BLDW_NAME_111                  Chapel
+BLDW_NAME_112                  Room A
+BLDW_NAME_113                  Room B
+BLDW_NAME_114                  Station
+BLDW_NAME_115                  Station
+BLDW_NAME_116                  Station
+BLDW_NAME_117                  Station
+BLDW_NAME_118                  Station
+BLDW_NAME_12                   House
+BLDW_NAME_124                  Warehouse
+BLDW_NAME_125                  Warehouse
+BLDW_NAME_14                   Chapel
+BLDW_NAME_16                   Sauna
+BLDW_NAME_33                   Oil tank
+BLDW_NAME_332                  Plane factory
+BLDW_NAME_333                  Plane factory
+BLDW_NAME_50                   Hangar
+BLDW_NAME_54                   Construction
+BLDW_NAME_55                   Lighthouse
+BLDW_NAME_56                   Construction
+BLDW_NAME_57                   Watch tower
+BLDW_NAME_59                   Crane
+BLDW_NAME_60                   Lift
+BLDW_NAME_61                   Tent
+BLDW_NAME_62                   Tent
+BLDW_NAME_63                   House
+BLDW_NAME_67                   Warehouse
+UNIT_ASSAM_RIFLES_NAME	Assam Rifles (Indian Jungle Inf.)
+UNIT_GURKHA_KUKRI_NAME	Gurkha Shock Trooper
+UNIT_INDIA_LEE_GRANT_NAME	M3 Lee / Grant (14th Army)
+UNIT_CENTURION_MK7_NAME	Centurion Mk.7 (105mm/20-pdr)
+UNIT_AMX_13_IN_NAME	AMX-13 Light Tank
+UNIT_RCL_JEEP_106_NAME	106mm RCL Anti-Tank Jeep
+UNIT_M48_PATTON_NAME	M48 Patton (90mm)
+UNIT_PUNJAB_RIFLE_NAME	23 Punjab Infantry
+UNIT_IAF_HUNTER_NAME	IAF Hawker Hunter
+UNIT_TYPE_59_NAME	Type-59 Medium Tank
+UNIT_SUPER_SHERMAN_NAME	IDF M-51 Super Sherman
+UNIT_SHOT_KAL_NAME	IDF Centurion Sho't Kal
+UNIT_T55_SY_NAME	Syrian T-55 / T-62
+UNIT_FINN_SKI_AT_NAME	Finnish Sissi Ski/AT Hunter
+UNIT_CHINA_10CORPS_NAME	NRA 10th Corps Defender
+UNIT_AIF_JUNGLE_NAME	Australian 18th Bde Digger

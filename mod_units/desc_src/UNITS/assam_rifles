@@ -1,0 +1,93 @@
+-mass	4
+-primaryweapon	Einfield Carbine .303 MK1	7.7		0.009	860
+-ammo	5	0
+-chassis	Biped
+-nation	British
+-year	1939
+-firearmtype	R
+name $UNIT_ASSAM_RIFLES_NAME
+file ENGL_SN
+icon 18
+watertrace walkonwater
+*picture ENGL_SN.EDT SOLD.PL
+permanentanimask 15
+shortname Assam Rifles
+health 115
+*name Assam Rifles (Indian Jungle Inf.)
+walkonground 1
+walkonwater 0
+walkonshallows 1
+canbepara 1
+*nationtype british sold
+scoretype sold
+camouflage 5
+native british
+mech 0
+groundtrace walkonground
+ammo1 60
+canattackpoint 1
+groupseltype sold
+anispeed DIE 8 8 8 8
+anispeed FIRE 15 15 15 15
+anispeed RUN -1 -1 -1 -1
+anispeed STOP 8 8 8 8
+alarmrange 1 2
+canbecrew 0
+canbecrushed 1
+crouchtofire 0
+expa_loosehp 0 0
+getminetime 80 60
+shot1_sound rifle 0.3 perm 0 1
+shot1_endburstsound rifle_reload 0.3 perm 0 1
+shot2_sound none 0.3 perm 0 1
+shot2_endburstsound none 0.3 perm 0 1
+marad 1024
+movespeed 0.55 0.60
+radius 5
+scandelay 20
+selector 10
+cancrouchexpa never
+dirboomtype soldier
+radboomtype soldier
+targettype man
+sight 13 14
+seltype rifleinf
+shot1_id man_sniper
+shot1_animation shot_32m
+shot1_animat none
+shot1_delay 0 0
+shot1_damage 38 42
+shot1_range 700 760
+shot1_accuracy 14 12
+shot1_deadzone 8 8
+shot1_expa 7 0
+shot1_speed 64 64
+shot1_useammo 1 1
+shot1_reloadtime 69 51
+shot1_burstshots 5 5
+shot1_burstreloadtime 67 50
+reload1 2 0.77
+armor EXPLOSIVE 40 40 0 0 0 0
+armor FIRE 15 15 0 0 0 0
+armor MACHINE 5 5 0 0 0 0
+armor MINE 20 20 0 0 0 0
+armor PIERCE 100 100 0 0 0 0
+armor SNIPER 1 1 0 0 0 0
+attackpref APC 1
+attackpref BOAT 141
+attackpref BUILDING -1
+attackpref CAR 1
+attackpref CRUISER 1
+attackpref GUN 253
+attackpref HEAVYTANK 1
+attackpref LIGHTTANK 1
+attackpref MAN 249
+attackpref MEDTANK 1
+attackpref SMALLGEAR 1
+attackpref SOFT 1
+attackpref TRAIN 1
+attackpref TURRET 1
+scorevalue 100
+crouchsight 9 9
+crouchmovespeed 0.33 0.36
+soundtype soldier

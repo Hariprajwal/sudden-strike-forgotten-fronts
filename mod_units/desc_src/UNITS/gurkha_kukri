@@ -1,0 +1,111 @@
+-mass	4.0
+-primaryweapon	STEN	9		0.008	366
+-ammo	32	2
+-chassis	Biped
+-nation	British
+-year	1941
+-firearmtype	SMG
+name $UNIT_GURKHA_KUKRI_NAME
+file commando
+icon 55
+watertrace walkonwater
+*picture RUSALTAN.EDT SOLD.PL
+-information	costs $5.20
+permanentanimask 15
+shortname Gurkha
+health 155
+*name Gurkha Shock Trooper
+walkonground 1
+walkonwater 0
+walkonshallows 1
+canbepara 1
+*nationtype british sold
+scoretype sold
+camouflage 5
+native british
+mech 0
+groundtrace walkonground
+ammo1 320
+canattackpoint 2
+ammo2 4
+groupseltype sold
+anispeed DIE 8 8 8 8
+anispeed FIRE 15 15 15 15
+anispeed RUN -1 -1 -1 -1
+anispeed STOP 8 8 8 8
+alarmrange 1 2
+canbecrew 0
+canbecrushed 1
+crouchtofire 0
+expa_loosehp 0 0
+getminetime 80 60
+shot1_sound smg_burst 0.3 perm 0 1
+shot1_endburstsound none 0.3 perm 0 1
+shot2_sound none 0.3 perm 0 1
+shot2_endburstsound none 0.3 perm 0 1
+marad 1024
+movespeed 0.66 0.72
+radius 5
+scandelay 20
+selector 10
+cancrouchexpa never
+dirboomtype soldier
+radboomtype soldier
+targettype man
+sight 12 13
+seltype mginf
+anispeed THROW -1 -1 -1 -1
+reload2 10 1
+shot2_range 255 295
+shot2_id grenade
+shot2_delay 0 0
+shot2_accuracy 18 12
+shot2_burstshots 1 1
+shot2_burstreloadtime 100 80
+shot2_damage 280 300
+shot2_deadzone 80 64
+shot2_expa 163 1
+shot2_reloadtime 75 50
+shot2_speed 7 7
+shot2_useammo 2 1
+shot1_id man_machine
+shot1_animation shot_32m
+shot1_animat none
+shot1_delay 0 0
+shot1_damage 28 31
+shot1_range 470 515
+shot1_accuracy 22 19
+shot1_deadzone 8 8
+shot1_expa 9 0
+shot1_speed 45 45
+shot1_useammo 1 1
+shot1_reloadtime 4 4
+shot1_burstshots 4 4
+shot1_burstreloadtime 27 20
+reload1 1 0.9
+armor EXPLOSIVE 40 40 0 0 0 0
+armor FIRE 15 15 0 0 0 0
+armor MACHINE 5 5 0 0 0 0
+armor MINE 20 20 0 0 0 0
+armor PIERCE 100 100 0 0 0 0
+armor SNIPER 1 1 0 0 0 0
+attackpref APC 255
+attackpref BOAT 246
+attackpref BUILDING -1
+attackpref CAR 250
+attackpref CRUISER 1
+attackpref GUN 253
+attackpref HEAVYTANK 137
+attackpref LIGHTTANK 252
+attackpref MAN 249
+attackpref MEDTANK 254
+attackpref SMALLGEAR 251
+attackpref SOFT 255
+attackpref TRAIN 231
+attackpref TURRET 248
+scorevalue 100
+crouchsight 8 9
+crouchmovespeed 0.33 0.36
+soundtype soldier
+moraleresist 16384
+moralenoattack -32767

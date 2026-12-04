@@ -1,0 +1,148 @@
+-mass	35.76
+-size	7660	3040	2980
+-armouring	76	29	25
+-primaryweapon	77mm OQF Mk.II	76	49	7.718	787
+-secondaryweapon	2xBESA MG	7.92
+-ammo	58	5175
+-speed	51
+-crew	5
+-loadstock	5
+-chassis	Track
+-nation	British
+-year	1943
+-firearmtype	TANK_P
+name $UNIT_CENTURION_MK7_NAME
+file COMET
+marchenabled 1
+dieexplosion dead_tank
+removeexplosion dead_remove
+watertrace tankonwater
+*picture COMET-.pck COMET-.col
+permanentanimask 1
+bonus_sight 4 4
+shortname Centurion
+refuel 9 3.57
+health 940
+radius 19
+*name Centurion Mk.7 (105mm/20-pdr)
+walkonground 1
+walkonwater 0
+walkonshallows 1
+canbepara 0
+*nationtype british tank
+scoretype tank
+camouflage british
+native british
+doubletrace 1
+engine track
+idlesnd_move sovtank_move 0.25 perm 0 0
+idlesnd_idle heavy_idle 0.25 perm 0 0
+mech 1
+scandelay 130
+ammo1 64
+canattackpoint 1
+ammo2 5175
+soundtype tank
+soldonarmor eonarmor
+stock 5
+passcanfire 0
+bonus_shotdeadzone 0
+bonus_shotrange 0
+crew_unit etankist
+crew_number 5
+attackcrew 3
+crew_ver 0.69
+crewcanbehealed 0
+movecrew 1
+moralemax 32768
+moralenoattack -17408
+moralerage 21845
+moraleresist 10240
+moralerndmove -21504
+movedamagehp 280
+canmovebackward 1
+movespeed 1.35 1.75
+backmovespeed 0.70 0.91
+turndelay 8 7
+fuelmax 398
+selector 20
+seltype medtank
+targettype medtank
+expa_loosehp 0 0
+davirange auto auto
+marchsightbonus 3
+sight 4 5
+drivervis 8 42
+gunnervis 11 23
+shot1_sound gunshot 0.3 perm 0 1
+shot1_endburstsound none 0.3 perm 0 1
+shot1_animation shot320bd
+shot1_animat gsmoke
+shot1_delay 0 0
+shot1_damage 345 385
+shot1_range 750 820
+shot1_accuracy 38 34
+shot1_deadzone 70 70
+shot1_expa 76 0
+shot1_speed 32 32
+shot1_useammo 1 1
+shot1_reloadtime 182 136
+shot1_burstshots 1 1
+shot1_burstreloadtime 182 136
+reload1 77 7.6
+shot1_id pierce8-10k
+gunshotwait 7
+gunturndelay 9
+shot2_sound mg_heavy 0.3 perm 0 1
+shot2_endburstsound none 0.3 perm 0 1
+shot2_id man_machine
+shot2_animation shot_32m
+shot2_animat none
+shot2_delay 0 0
+shot2_damage 69 77
+shot2_range 607 667
+shot2_accuracy 79 71
+shot2_deadzone 8 8
+shot2_expa 7 0
+shot2_speed 48 48
+shot2_useammo 2 2
+shot2_reloadtime 2 2
+shot2_burstshots 8 8
+shot2_burstreloadtime 15 11
+reload2 2 0.79
+armor EXPLOSIVE 140 146 62 65 40 42
+armor PIERCE 142 148 58 61 38 40
+armor TRANSPIERCE 76 79 29 30 25 26
+armor MINE 106 111 40 42 35 36
+armor FIRE 15 15 5 6 5 5
+armor MACHINE 256 256 256 256 256 256
+armor SNIPER 256 256 256 256 256 256
+armor ABJECTIVE 256 256 256 256 256 256
+armor AIR 256 256 256 256 256 256
+protection EXPLOSIVE 83 87 35 36 30 32
+protection PIERCE 125 130 52 55 34 36
+protection TRANSPIERCE 48 50 20 21 17 18
+protection MINE 83 87 35 36 30 32
+protection FIRE 1 1 0 0 0 0
+protection MACHINE 256 256 171 179 150 157
+protection SNIPER 256 256 256 256 256 256
+protection ABJECTIVE 256 256 236 247 207 216
+protection AIR 256 256 256 256 256 256
+attackpref APC 255
+attackpref BOAT 243
+attackpref BUILDING -1
+attackpref CAR 250
+attackpref CRUISER 1
+attackpref GUN 255
+attackpref HEAVYTANK 255
+attackpref LIGHTTANK 252
+attackpref MAN 251
+attackpref MEDTANK 254
+attackpref SMALLGEAR 255
+attackpref SOFT 255
+attackpref TRAIN 244
+attackpref TURRET 253
+scorevalue 920
+repair 23 1.83
+dirboomtype tank
+radboomtype tank

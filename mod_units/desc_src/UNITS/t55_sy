@@ -1,0 +1,148 @@
+-mass	32
+-size	8100	3000	2720
+-armouring	50	45	45
+-primaryweapon	ZIS-S-53 mod. 1944	85	54.6	9.2	792
+-secondaryweapon	2xDT MG	7.62
+-ammo	60	1920
+-speed	55
+-crew	5
+-loadstock	5
+-chassis	Track
+-nation	Russian
+-year	1944
+-firearmtype	TANK_P
+name $UNIT_T55_SY_NAME
+file T-34-85
+marchenabled 1
+dieexplosion dead_tank
+removeexplosion dead_remove
+watertrace tankonwater
+*picture T-34-85-.pck T-34-85-.col
+permanentanimask 1
+bonus_sight 4 4
+shortname T-55
+refuel 9 3.2
+health 830
+radius 18
+*name Syrian T-55 / T-62
+walkonground 1
+walkonwater 0
+walkonshallows 1
+canbepara 0
+*nationtype russian tank
+scoretype tank
+camouflage russian
+native russian
+doubletrace 1
+engine track
+idlesnd_move diesel_move 0.25 perm 0 0
+idlesnd_idle diesel_idle 0.25 perm 0 0
+mech 1
+scandelay 130
+ammo1 45
+canattackpoint 1
+ammo2 1920
+soundtype tank
+soldonarmor ronarmor
+stock 5
+passcanfire 0
+bonus_shotdeadzone 0
+bonus_shotrange 0
+crew_unit rtankist
+crew_number 5
+attackcrew 3
+crew_ver 0.66
+crewcanbehealed 0
+movecrew 1
+moralemax 32768
+moralenoattack -17408
+moralerage 21845
+moraleresist 10240
+moralerndmove -21504
+movedamagehp 260
+canmovebackward 1
+movespeed 1.58 2.02
+backmovespeed 0.77 1.00
+turndelay 7 6
+fuelmax 427
+selector 20
+seltype medtank
+targettype medtank
+expa_loosehp 0 0
+davirange auto auto
+marchsightbonus 3
+sight 3 4
+drivervis 8 45
+gunnervis 11 25
+shot1_sound gunshot 0.3 perm 0 1
+shot1_endburstsound none 0.3 perm 0 1
+shot1_animation shot320bd
+shot1_animat gsmoke
+shot1_delay 0 0
+shot1_damage 305 340
+shot1_range 715 780
+shot1_accuracy 33 29
+shot1_deadzone 80 80
+shot1_expa 85 0
+shot1_speed 32 32
+shot1_useammo 1 1
+shot1_reloadtime 204 153
+shot1_burstshots 1 1
+shot1_burstreloadtime 204 153
+reload1 92 8.5
+shot1_id pierce6-7k
+gunshotwait 8
+gunturndelay 8
+shot2_sound mg_heavy 0.3 perm 0 1
+shot2_endburstsound none 0.3 perm 0 1
+shot2_id man_machine
+shot2_animation shot_32m
+shot2_animat none
+shot2_delay 0 0
+shot2_damage 68 76
+shot2_range 607 667
+shot2_accuracy 76 68
+shot2_deadzone 8 8
+shot2_expa 7 0
+shot2_speed 48 48
+shot2_useammo 2 2
+shot2_reloadtime 2 2
+shot2_burstshots 8 8
+shot2_burstreloadtime 15 11
+reload2 2 0.76
+armor EXPLOSIVE 60 63 54 56 54 56
+armor PIERCE 50 52 45 47 45 47
+armor TRANSPIERCE 50 52 45 47 45 47
+armor MINE 70 73 62 66 62 66
+armor FIRE 10 10 9 9 9 9
+armor MACHINE 256 256 256 256 256 256
+armor SNIPER 256 256 256 256 256 256
+armor ABJECTIVE 256 256 256 256 256 256
+armor AIR 256 256 256 256 256 256
+protection EXPLOSIVE 57 59 52 54 52 54
+protection PIERCE 46 48 42 44 42 44
+protection TRANSPIERCE 33 34 30 31 30 31
+protection MINE 57 59 52 54 52 54
+protection FIRE 0 0 0 0 0 0
+protection MACHINE 256 256 255 256 255 256
+protection SNIPER 256 256 256 256 256 256
+protection ABJECTIVE 256 256 256 256 256 256
+protection AIR 256 256 256 256 256 256
+attackpref APC 255
+attackpref BOAT 243
+attackpref BUILDING -1
+attackpref CAR 250
+attackpref CRUISER 245
+attackpref GUN 255
+attackpref HEAVYTANK 255
+attackpref LIGHTTANK 252
+attackpref MAN 251
+attackpref MEDTANK 254
+attackpref SMALLGEAR 255
+attackpref SOFT 255
+attackpref TRAIN 244
+attackpref TURRET 253
+scorevalue 1080
+repair 21 3.37
+dirboomtype tank
+radboomtype tank

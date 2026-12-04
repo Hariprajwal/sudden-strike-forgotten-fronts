@@ -1,0 +1,60 @@
+-mass	4.300
+-primaryweapon	2x20 AC+4x7.7 MG	75
+-secondaryweapon	4xMG
+-speed	650
+-crew	1
+-year	1942
+file	p_spitfire
+fallspeed 22.10
+unitform iaf_hunter
+-span	11230
+-length	9560
+-height	3860
+-max.altitude	12000
+shotanimation shot_32m
+crashtime 420
+health 540
+altitude 400
+flyspeed 16.50
+explosion plane
+fallsmoke fall_smoke
+flysmoke fly_smoke
+fallsound	fall_small	0.3	perm	0	1
+idlesound	fly_small	0.3	perm	0	1
+scandelay 50
+turnspeed 1
+falldownspeed 2
+sight	10	12
+actiontime 1500
+shot_air_id zenith
+shot_air_sound	mg_aa	0.3	perm	0	1
+shot_air_accuracy 88
+shot_air_ammo 250
+shot_air_burstreload 75
+shot_air_burstshots 10
+shot_air_flyspeed 8.44
+shot_air_maxddir 12
+shot_air_maxdistance 775
+shot_air_mindistance 77
+shot_air_reload 1
+shot_air_scanradius 24000
+shot_air_speed 48
+shot_air_useammo 1
+shot_grn_id autocannon
+shot_grn_sound	mg2_aa	0.3	perm	0	1
+shot_grn_accuracy 92
+shot_grn_altitude 200
+shot_grn_ammo 250
+shot_grn_burstreload 75
+shot_grn_burstshots 10
+shot_grn_flyspeed 22.10
+shot_grn_maxddir 12
+shot_grn_maxdistance 780
+shot_grn_mindistance 145
+shot_grn_reload 1
+shot_grn_scanradius 24000
+shot_grn_speed 48
+shot_grn_useammo 1
+shot_air_damage 75
+shot_grn_damage 145
+scorevalue 850
