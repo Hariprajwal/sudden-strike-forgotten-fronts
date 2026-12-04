@@ -121,7 +121,7 @@ CUSTOM_UNIT_SPECS: List[Tuple[str, str, str, Dict[str, str]]] = [
             "backmovespeed": "1.45 1.80",
             "sight": "11 12",
             "shot1_id": "pierce8-10k",
-            "shot1_sound": "bazooka 0.4 perm 0 1",
+            "shot1_sound": "rocket 0.4 perm 0 1",
             "shot1_damage": "410 460",
             "shot1_range": "570 630",
             "shot1_accuracy": "28 24",
@@ -320,6 +320,78 @@ def patch_desc_text(base_txt: str, uid: str, display_name: str, overrides: Dict[
     return "\r\n".join(out_lines) + "\r\n"
 
 
+def _parse_registry(raw: bytes, col: int = 0) -> set[str]:
+    out: set[str] = set()
+    for ln in raw.decode("cp1252", errors="replace").splitlines():
+        s = ln.split(";", 1)[0].strip()
+        if not s:
+            continue
+        parts = s.split()
+        if len(parts) > col:
+            out.add(parts[col].lower())
+    return out
+
+
+def validate_descriptor_refs(mod_desc_files: Dict[str, bytes], stock_desc: Dict[str, bytes]) -> List[str]:
+    """Verify every custom UNITS/* and AVIA/* entry only references known desc_common tables."""
+    soundschemes = _parse_registry(stock_desc["soundschemes"], 0) | {"none"}
+    soundtypes = _parse_registry(stock_desc["soundtypes"], 0) | {"none"}
+    shots = _parse_registry(stock_desc["SHOTS\\SHOTS"], 1) | {"none"}
+    explosions = _parse_registry(stock_desc["EXPLOSIONS\\EXPLOSIONS"], 1) | {"none"}
+    animats = _parse_registry(stock_desc["ANIMAT\\ANIMAT"], 1) | {"none"}
+    targettypes = _parse_registry(stock_desc["TARGETTYPES"], 0)
+    seltypes = _parse_registry(stock_desc["SELUNITTYPES"], 0)
+    groupsel = _parse_registry(stock_desc["groupseltypes"], 0)
+    scoretypes = _parse_registry(stock_desc["scoretypes"], 0)
+    nations = _parse_registry(stock_desc["nations"], 0)
+    units_reg = _parse_registry(mod_desc_files.get("UNITS\\UNITS", stock_desc["UNITS\\UNITS"]), 1)
+    avia_reg = _parse_registry(mod_desc_files.get("AVIA\\AVIA", stock_desc["AVIA\\AVIA"]), 1)
+
+    sound_keys = {
+        "shot1_sound", "shot1_endburstsound", "shot2_sound", "shot2_endburstsound",
+        "movesound", "turnsound", "rotatesound", "fallsound", "idlesound",
+        "shot_air_sound", "shot_grn_sound", "startsnd", "endsnd",
+    }
+    shot_keys = {"shot1_id", "shot2_id", "shot_air_id", "shot_grn_id"}
+    anim_keys = {"shot1_animat", "shot2_animat", "shot1_animation", "shot2_animation", "shotanimation"}
+
+    errors: List[str] = []
+    for path, raw in mod_desc_files.items():
+        if not (path.startswith("UNITS\\") or path.startswith("AVIA\\")) or path in ("UNITS\\UNITS", "AVIA\\AVIA"):
+            continue
+        for ln in raw.decode("cp1252", errors="replace").splitlines():
+            parts = ln.split()
+            if len(parts) < 2:
+                continue
+            key = parts[0].lower()
+            val = parts[1].lower()
+            if key in sound_keys and val not in soundschemes:
+                errors.append(f"{path}: unknown soundscheme {val!r} in '{ln}'")
+            elif key == "soundtype" and val not in soundtypes:
+                errors.append(f"{path}: unknown soundtype {val!r} in '{ln}'")
+            elif key in shot_keys and val not in shots:
+                errors.append(f"{path}: unknown shot id {val!r} in '{ln}'")
+            elif key in anim_keys and val not in animats:
+                errors.append(f"{path}: unknown animat {val!r} in '{ln}'")
+            elif key in ("expl1_id", "expl2_id", "explosion") and val not in explosions:
+                errors.append(f"{path}: unknown explosion {val!r} in '{ln}'")
+            elif key == "targettype" and val not in targettypes:
+                errors.append(f"{path}: unknown targettype {val!r}")
+            elif key == "seltype" and val not in seltypes:
+                errors.append(f"{path}: unknown seltype {val!r}")
+            elif key == "groupseltype" and val not in groupsel:
+                errors.append(f"{path}: unknown groupseltype {val!r}")
+            elif key == "scoretype" and val not in scoretypes:
+                errors.append(f"{path}: unknown scoretype {val!r}")
+            elif key == "native" and val not in nations:
+                errors.append(f"{path}: unknown nation {val!r}")
+            elif key in ("crew_unit", "unitform") and val not in units_reg:
+                errors.append(f"{path}: unknown unit ref {val!r} for {key}")
+            elif key == "planeform" and val not in avia_reg:
+                errors.append(f"{path}: unknown avia ref {val!r} for {key}")
+    return errors
+
+
 def build_all() -> List[str]:
     if not (GAME_DIR / "desc_common.sue").is_file():
         raise FileNotFoundError(f"Missing {GAME_DIR / 'desc_common.sue'}")
@@ -404,6 +476,10 @@ def build_all() -> List[str]:
         avia_reg_raw = ("\r\n".join(stock_avia_registry) + "\r\n").encode("cp1252")
         mod_desc_files["AVIA\\AVIA"] = avia_reg_raw
         (OUT_SRC_DESC / "AVIA" / "AVIA").write_bytes(avia_reg_raw)
+
+    desc_errors = validate_descriptor_refs(mod_desc_files, desc_items)
+    if desc_errors:
+        raise ValueError("Invalid descriptor references:\n  " + "\n  ".join(desc_errors))
 
     # Build full desc.lng for mod_lng.sue (preserving all original 831 lines + our 16 custom names)
     orig_desc_lng = lng_items["desc.lng"].decode("cp1252", errors="replace").rstrip("\r\n")

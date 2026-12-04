@@ -76,6 +76,9 @@ class TestForgottenFrontsPack(unittest.TestCase):
             entry = f"UNIT_{uid.upper()}_NAME\t{disp}"
             self.assertIn(entry, desc_lng_txt)
             self.assertTrue(all(ord(ch) < 128 for ch in entry), f"Non-ASCII in desc.lng: {entry}")
+        if self.has_game:
+            ref_errors = build_mod.validate_descriptor_refs(self.mod_desc, self.stock_desc)
+            self.assertEqual(ref_errors, [], f"Invalid descriptor references: {ref_errors}")
 
     def test_every_mission_binary_and_gameplay_integrity(self):
         for p in self.ssm_files:
@@ -91,6 +94,12 @@ class TestForgottenFrontsPack(unittest.TestCase):
                 self.assertEqual(len(ch["P-RHOMBS"]), w * h * 4)
                 self.assertEqual(len(ch["P-OBSTACLES"]), w * h * 2)
                 self.assertEqual(len(ch["P-MINI"]), 32768)
+                mini_px = struct.unpack_from("<16384H", ch["P-MINI"])
+                self.assertGreaterEqual(
+                    len(set(mini_px)),
+                    120,
+                    f"{p.name}: P-MINI lacks terrain detail (only {len(set(mini_px))} colors)",
+                )
                 self.assertEqual(len(ch["I-ZONES"]), w * h)
                 self.assertEqual(len(ch["I-MINES"]), w * h)
                 self.assertEqual(len(ch["I-FLAGS"]), 520)

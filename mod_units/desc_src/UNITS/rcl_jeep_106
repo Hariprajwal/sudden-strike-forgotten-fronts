@@ -71,7 +71,7 @@ pricepspeed light 0.75
 pricepspeed weightless 1
 gunshotwait 4
 gunturndelay 1
-shot1_sound bazooka 0.4 perm 0 1
+shot1_sound rocket 0.4 perm 0 1
 shot1_endburstsound none 0.3 perm 0 1
 shot1_animation shot320bdsm
 shot1_animat gsmoke

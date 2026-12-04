@@ -813,7 +813,9 @@ def extract_terrain_chunks(src_map_path: Path, crop_x: int = 0, crop_y: int = 0,
 
     return {
         "P-INFO": struct.pack("<3I", scheme, tw, th),
-        "P-MINI": synthesize_minimap(rhombs, obstacles, tw, th, scheme),
+        "P-MINI": synthesize_minimap(
+            rhombs, obstacles, tw, th, scheme, flags=flags, objects=bytes(pobj_dst)
+        ),
         "P-LNAMES": src["P-LNAMES"],
         "P-RHOMBS": rhombs,
         "P-FLAGS": flags,
@@ -824,31 +826,275 @@ def extract_terrain_chunks(src_map_path: Path, crop_x: int = 0, crop_y: int = 0,
     }
 
 
-def synthesize_minimap(rhombs: bytes, obstacles: bytes, w: int, h: int, scheme: int) -> bytes:
-    """Render a clean 128x128 RGB565 minimap (32768 bytes) from rhombs & obstacles."""
-    pal = {
-        0: (0x2B44, 0x1A62, 0x3A24),  # Summer: grass, forest/blocked, elevation highlight
-        1: (0xCE79, 0x7410, 0xEF7D),  # Winter: snow, dark pine/blocked, bright snow
-        2: (0x3365, 0x1A23, 0xC58C),  # Beach: jungle, dense, sand
-        3: (0xC569, 0x8384, 0xDE8D),  # Desert: sand, rock/blocked, bright dune
-    }[scheme]
-    out = bytearray(128 * 128 * 2)
+def _pack_rgb565(r: float, g: float, b: float) -> int:
+    ri = max(0, min(31, int(round(max(0.0, min(255.0, r)) * 31.0 / 255.0))))
+    gi = max(0, min(63, int(round(max(0.0, min(255.0, g)) * 63.0 / 255.0))))
+    bi = max(0, min(31, int(round(max(0.0, min(255.0, b)) * 31.0 / 255.0))))
+    return (ri << 11) | (gi << 5) | bi
+
+
+def _hash_noise(ix: int, iy: int, seed: int) -> float:
+    n = (ix * 374761393 + iy * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+
+
+def _smooth_noise(x: float, y: float, scale: float, seed: int) -> float:
+    sx, sy = (x + 2048.0) / scale, (y + 2048.0) / scale
+    ix, iy = int(sx), int(sy)
+    fx, fy = sx - ix, sy - iy
+    ux = fx * fx * (3.0 - 2.0 * fx)
+    uy = fy * fy * (3.0 - 2.0 * fy)
+    n00 = _hash_noise(ix, iy, seed)
+    n10 = _hash_noise(ix + 1, iy, seed)
+    n01 = _hash_noise(ix, iy + 1, seed)
+    n11 = _hash_noise(ix + 1, iy + 1, seed)
+    nx0 = n00 + (n10 - n00) * ux
+    nx1 = n01 + (n11 - n01) * ux
+    return nx0 + (nx1 - nx0) * uy
+
+
+def _fbm_noise(x: int, y: int, seed: int) -> float:
+    return (
+        0.55 * _smooth_noise(x, y, 16.0, seed)
+        + 0.30 * _smooth_noise(x, y, 6.0, seed + 17)
+        + 0.15 * _smooth_noise(x, y, 2.2, seed + 53)
+    ) - 0.5
+
+
+def synthesize_minimap(
+    rhombs: bytes,
+    obstacles: bytes,
+    w: int,
+    h: int,
+    scheme: int,
+    flags: Optional[bytes] = None,
+    objects: Optional[bytes] = None,
+    roads: Optional[Sequence[Tuple[int, int, int, int]]] = None,
+    road_splines: Optional[Sequence[Sequence[Tuple[int, int]]]] = None,
+) -> bytes:
+    """
+    Render a high-detail 128x128 RGB565 tactical minimap (32768 bytes) combining:
+      - Scheme-authentic base ground tones with coherent multi-octave micro-terrain & dune/snowdrift shading
+      - Directional NW hillshading from P-RHOMBS elevation contours
+      - Coherent pine-forest / jungle canopy masses & granite cliff scarps from P-OBSTACLES & P-FLAGS
+      - Natural meandering roads/trails and P-OBJECTS trees, rocks, buildings, walls, and shell craters
+    """
+    rh_vals = struct.unpack_from(f"<{w * h}I", rhombs, 0)
+    ob_vals = struct.unpack_from(f"<{w * h}H", obstacles, 0)
+    fl_vals = struct.unpack_from(f"<{w * h}I", flags, 0) if flags and len(flags) >= w * h * 4 else None
+
+    # Compute smooth per-pixel distance field to meandering road centerlines (in minimap pixel coords)
+    road_dist_px: Optional[List[float]] = None
+    segments: List[Tuple[float, float, float, float]] = []
+    scale_x, scale_y = 128.0 / w, 128.0 / h
+    if road_splines:
+        for poly in road_splines:
+            for (x0, y0), (x1, y1) in zip(poly, poly[1:]):
+                segments.append((x0 * scale_x, y0 * scale_y, x1 * scale_x, y1 * scale_y))
+    elif roads:
+        for rx0, ry0, rx1, ry1 in roads:
+            rw, rh_b = abs(rx1 - rx0), abs(ry1 - ry0)
+            if min(rw, rh_b) <= 22:
+                if rw >= rh_b:
+                    ym = (ry0 + ry1) * 0.5
+                    segments.append((rx0 * scale_x, ym * scale_y, rx1 * scale_x, ym * scale_y))
+                else:
+                    xm = (rx0 + rx1) * 0.5
+                    segments.append((xm * scale_x, ry0 * scale_y, xm * scale_x, ry1 * scale_y))
+
+    if segments:
+        road_dist_px = [99.0] * (128 * 128)
+        for my in range(128):
+            for mx in range(128):
+                # Subtly organic road meander so tracks never look ruler-straight
+                wx = mx + _fbm_noise(mx * 2, my * 2, 701 + scheme) * 1.4
+                wy = my + _fbm_noise(mx * 2, my * 2, 733 + scheme) * 1.4
+                best_d2 = 9999.0
+                for x0, y0, x1, y1 in segments:
+                    dx, dy = x1 - x0, y1 - y0
+                    l2 = dx * dx + dy * dy
+                    if l2 < 1e-6:
+                        d2 = (wx - x0) ** 2 + (wy - y0) ** 2
+                    else:
+                        t = max(0.0, min(1.0, ((wx - x0) * dx + (wy - y0) * dy) / l2))
+                        px, py = x0 + t * dx, y0 + t * dy
+                        d2 = (wx - px) ** 2 + (wy - py) ** 2
+                    if d2 < best_d2:
+                        best_d2 = d2
+                road_dist_px[my * 128 + mx] = best_d2 ** 0.5
+
     sx, sy = w / 128.0, h / 128.0
+    buf: List[List[float]] = [[0.0, 0.0, 0.0] for _ in range(128 * 128)]
+
+    def elev_at(gx: int, gy: int) -> int:
+        gx = max(0, min(w - 1, gx))
+        gy = max(0, min(h - 1, gy))
+        return (rh_vals[gy * w + gx] >> 16) & 0xFFFF
+
+    def obs_at(gx: int, gy: int) -> int:
+        gx = max(0, min(w - 1, gx))
+        gy = max(0, min(h - 1, gy))
+        return ob_vals[gy * w + gx]
+
     for my in range(128):
-        gy = min(h - 1, int(my * sy))
+        gy = min(h - 1, int((my + 0.5) * sy))
         for mx in range(128):
-            gx = min(w - 1, int(mx * sx))
+            gx = min(w - 1, int((mx + 0.5) * sx))
             idx = gy * w + gx
-            obs = struct.unpack_from("<H", obstacles, idx * 2)[0]
-            rh = struct.unpack_from("<I", rhombs, idx * 4)[0]
+            obs = ob_vals[idx]
+            rh = rh_vals[idx]
+            tid = rh & 0xFFFF
             hi = (rh >> 16) & 0xFFFF
-            if obs != 15:
-                col = pal[1]
-            elif hi > 17:
-                col = pal[2]
-            else:
-                col = pal[0]
-            struct.pack_into("<H", out, (my * 128 + mx) * 2, col)
+            fl = fl_vals[idx] & 0xFFFF if fl_vals is not None else 0x8000
+
+            n_broad = _fbm_noise(mx * 0.45, my * 0.45, 41 + scheme * 19)
+            n_coarse = _fbm_noise(mx, my, 101 + scheme * 31)
+            n_canopy = _fbm_noise(mx * 2.2, my * 2.2, 509 + scheme * 17)
+            n_fine = (_hash_noise(mx, my, 911 + scheme) - 0.5) * 1.0
+            # Diagonal dune/drift wind ripples
+            ripple = _smooth_noise(mx * 0.9 + my * 0.45, my * 0.9 - mx * 0.45, 5.5, 809 + scheme) - 0.5
+            tile_var = ((tid % 7) - 3) * 1.8
+
+            # Directional NW sun hillshade from neighboring elevations
+            dhx = elev_at(gx + 1, gy) - elev_at(gx - 1, gy)
+            dhy = elev_at(gx, gy + 1) - elev_at(gx, gy - 1)
+            slope_shade = -(dhx + dhy) * 5.8 + (hi - 16) * 2.8
+
+            # Boundary transition detection for crisp cliffs, shorelines, and forest edges
+            adj_diff = sum(
+                1
+                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))
+                if (obs_at(gx + dx, gy + dy) == 15) != (obs == 15)
+            )
+            rdist = road_dist_px[my * 128 + mx] if road_dist_px is not None else 99.0
+
+            if obs == 3840:  # Deep water / frozen bog / chasm
+                if scheme in (0, 2):
+                    r, g, b = 12.0 + n_coarse * 16.0, 56.0 + n_coarse * 20.0, 126.0 + n_coarse * 28.0
+                elif scheme == 1:  # Frozen Karelia lake ice + frost rim
+                    r, g, b = 52.0 + n_coarse * 20.0, 90.0 + n_coarse * 24.0, 126.0 + n_coarse * 28.0
+                    if adj_diff:
+                        r += 48.0; g += 44.0; b += 36.0
+                else:
+                    r, g, b = 26.0 + n_coarse * 16.0, 44.0 + n_coarse * 16.0, 62.0 + n_coarse * 20.0
+                if adj_diff and scheme != 1:
+                    r -= 12.0; g -= 12.0; b -= 14.0
+            elif obs != 15:  # Rocky ridge / cliff / dense frozen taiga / jungle obstacle
+                if scheme == 1:  # Deep snow forest taiga: coherent evergreen canopy clumps over shaded snow
+                    canopy = n_canopy + n_broad * 0.45
+                    if canopy > -0.02:
+                        depth = max(0.0, min(1.0, (canopy + 0.02) * 3.2))
+                        r = 58.0 - depth * 24.0 + n_fine * 8.0 + slope_shade * 0.4
+                        g = 86.0 - depth * 22.0 + n_fine * 10.0 + slope_shade * 0.5
+                        b = 64.0 - depth * 26.0 + n_fine * 6.0 + slope_shade * 0.3
+                    else:
+                        r = 126.0 + n_coarse * 26.0 + n_fine * 6.0 + slope_shade * 0.9
+                        g = 144.0 + n_coarse * 24.0 + n_fine * 6.0 + slope_shade * 0.9
+                        b = 156.0 + n_coarse * 22.0 + n_fine * 6.0 + slope_shade * 0.8
+                    if adj_diff:
+                        r *= 0.84; g *= 0.86; b *= 0.88
+                elif scheme == 3:  # Desert granite/volcanic ridge with lit spurs & crags
+                    spur = n_canopy * 18.0
+                    r = 76.0 + n_broad * 26.0 + n_coarse * 24.0 + spur + n_fine * 8.0 + slope_shade * 1.15
+                    g = 58.0 + n_broad * 20.0 + n_coarse * 20.0 + spur * 0.8 + n_fine * 6.0 + slope_shade * 0.95
+                    b = 26.0 + n_broad * 10.0 + n_coarse * 10.0 + spur * 0.4 + n_fine * 4.0 + slope_shade * 0.55
+                    if adj_diff:  # Crisp shadowed scarp base
+                        r *= 0.66; g *= 0.64; b *= 0.64
+                elif scheme == 2:  # Dense tropical canopy
+                    r, g, b = 20.0 + n_coarse * 18.0, 42.0 + n_coarse * 24.0 + slope_shade * 0.6, 6.0 + n_coarse * 8.0
+                else:  # Summer forest / stone ridge
+                    r, g, b = 28.0 + n_coarse * 18.0, 48.0 + n_coarse * 24.0 + slope_shade * 0.6, 10.0 + n_coarse * 10.0
+            else:  # Passable ground / road / slope
+                road_w = max(0.0, min(1.0, (1.65 - rdist) / 1.15))
+                if (fl & 0x0F00) in (0x0400, 0x0500, 0x0700):
+                    road_w = max(road_w, 0.75)
+
+                if scheme == 3:  # Desert sun-swept dunes, ochre gravel & convoy trails
+                    r = 114.0 + n_broad * 30.0 + n_coarse * 22.0 + ripple * 24.0 + n_fine * 7.0 + tile_var + slope_shade
+                    g = 96.0 + n_broad * 24.0 + n_coarse * 18.0 + ripple * 20.0 + n_fine * 6.0 + tile_var * 0.8 + slope_shade * 0.88
+                    b = 26.0 + n_broad * 10.0 + n_coarse * 8.0 + ripple * 8.0 + n_fine * 4.0 + slope_shade * 0.42
+                    if road_w > 0.0:
+                        # Hard-packed pale caravan/tank track with slight warm brown edge
+                        r = r * (1.0 - road_w * 0.65) + 146.0 * (road_w * 0.65)
+                        g = g * (1.0 - road_w * 0.65) + 128.0 * (road_w * 0.65)
+                        b = b * (1.0 - road_w * 0.65) + 60.0 * (road_w * 0.65)
+                elif scheme == 1:  # Winter glistening snow clearing & churned brown-grey Raate track
+                    r = 186.0 + n_broad * 24.0 + ripple * 18.0 + n_fine * 5.0 + slope_shade * 1.1
+                    g = 196.0 + n_broad * 22.0 + ripple * 18.0 + n_fine * 5.0 + slope_shade * 1.1
+                    b = 206.0 + n_broad * 18.0 + ripple * 16.0 + n_fine * 5.0 + slope_shade * 0.95
+                    if road_w > 0.0:
+                        r = r * (1.0 - road_w * 0.82) + 114.0 * (road_w * 0.82)
+                        g = g * (1.0 - road_w * 0.82) + 104.0 * (road_w * 0.82)
+                        b = b * (1.0 - road_w * 0.82) + 86.0 * (road_w * 0.82)
+                elif scheme == 2:  # Tropical meadow / beach
+                    r = 46.0 + n_broad * 22.0 + n_coarse * 16.0 + n_fine * 7.0 + slope_shade * 0.8
+                    g = 66.0 + n_broad * 24.0 + n_coarse * 18.0 + n_fine * 7.0 + slope_shade * 0.9
+                    b = 8.0 + n_coarse * 10.0 + slope_shade * 0.3
+                    if road_w > 0.0:
+                        r += 38.0 * road_w; g += 32.0 * road_w; b += 16.0 * road_w
+                else:  # Summer steppe / meadow
+                    r = 52.0 + n_broad * 22.0 + n_coarse * 16.0 + n_fine * 7.0 + slope_shade * 0.8
+                    g = 72.0 + n_broad * 24.0 + n_coarse * 18.0 + n_fine * 7.0 + slope_shade * 0.9
+                    b = 10.0 + n_coarse * 10.0 + slope_shade * 0.3
+                    if road_w > 0.0:
+                        r += 32.0 * road_w; g += 22.0 * road_w; b += 14.0 * road_w
+
+                if adj_diff:  # Subtle cliff/forest margin ambient occlusion
+                    r *= 0.86; g *= 0.86; b *= 0.86
+
+            p = buf[my * 128 + mx]
+            p[0], p[1], p[2] = r, g, b
+
+    # Splat P-OBJECTS (rocks, palms/trees, scrub, buildings, fences, craters)
+    if objects:
+        def blend(mx_i: int, my_i: int, cr: float, cg: float, cb: float, alpha: float) -> None:
+            if 0 <= mx_i < 128 and 0 <= my_i < 128:
+                p = buf[my_i * 128 + mx_i]
+                inv = 1.0 - alpha
+                p[0] = p[0] * inv + cr * alpha
+                p[1] = p[1] * inv + cg * alpha
+                p[2] = p[2] * inv + cb * alpha
+
+        px_w, px_h = float(w * 32), float(h * 32)
+        for off in range(0, len(objects) - 9, 10):
+            ox, oy, layer = struct.unpack_from("<HHB", objects, off)
+            mx = min(127, max(0, int(ox * 128.0 / px_w)))
+            my = min(127, max(0, int(oy * 128.0 / px_h)))
+            if layer == 5:  # Ground scrub / gravel / lichen
+                blend(mx, my, 82.0 if scheme == 3 else 58.0, 74.0 if scheme == 3 else 76.0, 28.0, 0.38)
+            elif layer == 3:  # Boulders / rocks
+                blend(mx + 1, my + 1, 24.0, 20.0, 14.0, 0.45)
+                blend(mx, my, 52.0 if scheme != 1 else 86.0, 44.0 if scheme != 1 else 86.0, 32.0 if scheme != 1 else 90.0, 0.80)
+            elif layer == 4:  # Trees / palms / winter spruces
+                blend(mx + 1, my + 1, 14.0, 18.0, 10.0, 0.42)
+                if scheme == 1:
+                    tc = (26.0, 56.0, 28.0)
+                elif scheme == 3:
+                    tc = (38.0, 68.0, 22.0)
+                else:
+                    tc = (22.0, 52.0, 10.0)
+                blend(mx, my, *tc, 0.82)
+            elif layer == 7:  # Fences / fort parapet walls
+                blend(mx, my, 108.0, 86.0, 56.0, 0.72)
+            elif layer == 9:  # Shell craters
+                blend(mx, my, 52.0 if scheme == 3 else 68.0, 42.0 if scheme == 3 else 60.0, 26.0 if scheme == 3 else 50.0, 0.72)
+            elif layer == 6:  # Buildings / cabins / bunkers (2x2 footprint + SE drop shadow)
+                blend(mx + 1, my + 1, 24.0, 18.0, 12.0, 0.55)
+                blend(mx + 2, my + 1, 24.0, 18.0, 12.0, 0.40)
+                if scheme == 1:
+                    rc = (140.0, 92.0, 58.0)
+                elif scheme == 3:
+                    rc = (164.0, 108.0, 60.0)
+                else:
+                    rc = (150.0, 76.0, 48.0)
+                for dx, dy in ((0, 0), (1, 0), (0, 1)):
+                    blend(mx + dx, my + dy, *rc, 0.90)
+                blend(mx + 1, my + 1, rc[0] * 0.82, rc[1] * 0.82, rc[2] * 0.82, 0.85)
+
+    out = bytearray(128 * 128 * 2)
+    for i, (r, g, b) in enumerate(buf):
+        struct.pack_into("<H", out, i * 2, _pack_rgb565(r, g, b))
     return bytes(out)
 
 

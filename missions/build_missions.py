@@ -546,10 +546,21 @@ def build_israel_2(base_unames, custom_ids, cat, tpl_players):
         GAME_DIR / "maps" / "single" / "Desert.ssm",
         size=128,
         seed=1973,
-        ridge_rects=[(6, 20, 34, 34), (44, 20, 82, 34), (92, 20, 122, 34), (6, 46, 36, 52), (48, 46, 80, 52), (92, 46, 122, 52)],
+        ridge_rects=[
+            (6, 20, 34, 34), (44, 20, 82, 34), (92, 20, 122, 34),
+            (6, 46, 36, 52), (48, 46, 80, 52), (92, 46, 122, 52),
+            (4, 96, 22, 122), (106, 96, 124, 122),
+        ],
         fort_boxes=[(22, 22, 40, 34), (86, 22, 106, 34)],
         road_corridors=[(35, 10, 43, 120), (83, 10, 91, 120), (10, 10, 118, 22), (10, 56, 118, 122)],
-        crater_zones=[(20, 54, 108, 92, 30)],
+        crater_zones=[(20, 54, 108, 92, 38)],
+        road_splines=[
+            [(10, 16), (40, 14), (64, 17), (88, 15), (118, 16)],
+            [(39, 14), (37, 42), (41, 68), (38, 96), (39, 122)],
+            [(87, 15), (89, 44), (85, 72), (88, 98), (87, 122)],
+            [(14, 66), (40, 62), (64, 65), (88, 63), (114, 66)],
+        ],
+        extra_doms=[(38, 22), (44, 24), (86, 22), (91, 24), (60, 18), (68, 18)],
     )
 
     m = mission_lib.MissionAssembler(
@@ -647,10 +658,21 @@ def build_eritrea_keren(base_unames, custom_ids, cat, tpl_players):
         GAME_DIR / "maps" / "single" / "Desert.ssm",
         size=128,
         seed=1941,
-        ridge_rects=[(4, 30, 44, 86), (82, 30, 122, 86)],  # Steep granite cliffs flanking Dongolaas Gorge
+        ridge_rects=[
+            (3, 28, 16, 90), (31, 30, 45, 86),      # Mount Sanchil & inner West Gorge cliffs
+            (81, 30, 95, 86), (109, 28, 125, 90),   # East Gorge cliffs & Dologorodoc ridge
+            (4, 6, 15, 22), (110, 6, 124, 24),      # North mountain spurs flanking Keren
+        ],
         fort_boxes=[(50, 12, 76, 26)],  # Keren town fort at North
         road_corridors=[(46, 6, 80, 122), (10, 88, 118, 122), (10, 6, 118, 28), (18, 28, 30, 90), (96, 28, 108, 90)],
-        crater_zones=[(50, 44, 76, 76, 28)],
+        crater_zones=[(50, 44, 76, 76, 34)],
+        road_splines=[
+            [(64, 124), (62, 92), (66, 62), (62, 36), (64, 14)],    # Main Dongolaas Gorge highway
+            [(58, 96), (36, 92), (24, 78), (25, 44), (24, 14)],     # West Mount Sanchil mountain path
+            [(70, 96), (92, 90), (102, 72), (101, 44), (100, 16)],  # East Dologorodoc ridge trail
+            [(18, 20), (44, 22), (64, 18), (86, 22), (106, 20)],    # North Keren plateau road
+        ],
+        extra_doms=[(56, 18), (62, 16), (68, 17), (72, 20), (54, 23), (70, 23)],
     )
 
     m = mission_lib.MissionAssembler(
@@ -751,9 +773,23 @@ def build_libya_bir_hakeim(base_unames, custom_ids, cat, tpl_players):
         GAME_DIR / "maps" / "single" / "Desert.ssm",
         size=128,
         seed=1942,
+        ridge_rects=[
+            (8, 10, 36, 36),    # NW Libyan escarpment
+            (92, 10, 120, 36),  # NE rocky hamada
+            (92, 82, 116, 98),  # SE wadi bluff
+            (46, 96, 56, 118),  # South desert rise
+        ],
         fort_boxes=[(48, 48, 80, 80)],
         road_corridors=[(46, 46, 82, 82), (4, 60, 124, 68), (60, 4, 68, 124), (8, 96, 52, 122)],
-        crater_zones=[(36, 36, 92, 92, 24)],
+        crater_zones=[(36, 36, 92, 92, 36), (48, 48, 80, 80, 18)],
+        oct_forts=[(64, 64, 15)],
+        road_splines=[
+            [(6, 64), (32, 62), (64, 64), (96, 66), (122, 64)],      # East-West Axis advance track
+            [(64, 6), (62, 32), (64, 64), (66, 92), (64, 122)],      # North-South axis track
+            [(16, 110), (36, 94), (50, 78)],                         # SW Breakout escape route
+            [(68, 70), (88, 88), (106, 106), (118, 116)],            # SE British 8th Army relief track
+        ],
+        extra_doms=[(60, 62), (68, 62), (62, 68), (68, 68), (64, 58), (58, 64)],
     )
 
     m = mission_lib.MissionAssembler(

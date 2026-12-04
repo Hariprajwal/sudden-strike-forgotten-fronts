@@ -102,7 +102,12 @@ class MissionAssembler:
         template_players_raw: Optional[bytes] = None,
     ) -> None:
         self.title = title
-        self.terrain = dict(terrain)
+        self.terrain = {k: v for k, v in terrain.items() if not k.startswith("_")}
+        self._is_custom_terrain = bool(terrain.get("_CUSTOM_TERRAIN", False))
+        self._road_corridors = tuple(terrain.get("_ROADS", ()))
+        self._road_splines = tuple(terrain.get("_ROAD_SPLINES", ()))
+        self._orig_mini = self.terrain.get("P-MINI")
+        self._orig_obs = self.terrain.get("P-OBSTACLES")
         self.scheme, self.w, self.h = struct.unpack("<3I", self.terrain["P-INFO"])
         self.catalog = catalog
         self.unames, self.uid_map = ssm_tool.build_modded_unames(base_unames, custom_ids)
@@ -267,11 +272,21 @@ class MissionAssembler:
                     self.mines[y * self.w + x] = mine_type
 
     def build_ssm(self, out_path: Path) -> None:
-        # Refresh P-MINI if terrain was modified
-        self.terrain["P-MINI"] = ssm_tool.synthesize_minimap(
-            self.terrain["P-RHOMBS"], self.terrain["P-OBSTACLES"], self.w, self.h, self.scheme
-        )
-        chunks = dict(self.terrain)
+        # Preserve authentic high-detail Fireglow P-MINI on stock template maps;
+        # always re-render full layered tactical minimap for procedural custom terrain.
+        if self._is_custom_terrain or "P-MINI" not in self.terrain or len(self.terrain["P-MINI"]) != 32768:
+            self.terrain["P-MINI"] = ssm_tool.synthesize_minimap(
+                self.terrain["P-RHOMBS"],
+                self.terrain["P-OBSTACLES"],
+                self.w,
+                self.h,
+                self.scheme,
+                flags=self.terrain.get("P-FLAGS"),
+                objects=self.terrain.get("P-OBJECTS"),
+                roads=self._road_corridors,
+                road_splines=self._road_splines,
+            )
+        chunks = {k: v for k, v in self.terrain.items() if not k.startswith("_")}
         clean_briefing = to_engine_ascii(self.briefing)
         clean_phrases = {k: to_engine_ascii(v) for k, v in self.phrases.items()}
         chunks["I-DESC"] = (
@@ -313,6 +328,13 @@ def harvest_desert_object_palette(desert_ssm_path: Path) -> Dict[int, List[Tuple
     return {k: sorted(v) for k, v in by_layer.items()}
 
 
+def _dune_height(x: int, y: int, seed: int, base: int = 16, amp: float = 2.0) -> int:
+    """Deterministic multi-octave organic dune/drift height field."""
+    n = ssm_tool._fbm_noise(x, y, seed)
+    n2 = ssm_tool._fbm_noise(x * 2, y * 2, seed + 97) * 0.5
+    return max(8, min(26, int(round(base + (n + n2) * amp * 2.0))))
+
+
 def create_desert_terrain(
     desert_ssm_path: Path,
     size: int = 128,
@@ -321,10 +343,14 @@ def create_desert_terrain(
     fort_boxes: Sequence[Tuple[int, int, int, int]] = (),
     road_corridors: Sequence[Tuple[int, int, int, int]] = (),
     crater_zones: Sequence[Tuple[int, int, int, int, int]] = (),
+    road_splines: Sequence[Sequence[Tuple[int, int]]] = (),
+    oct_forts: Sequence[Tuple[int, int, int]] = (),
+    extra_doms: Sequence[Tuple[int, int]] = (),
 ) -> Dict[str, bytes]:
     """
     Build a distinct 128x128 Desert (scheme=3) battlefield using verified Desert.ssm
-    flat sand tiles (0..9), sculpted elevation ridges, obstacle walls, buildings, and craters.
+    flat sand tiles (0..9), rolling dune contours, FBM-sculpted granite ridges, oasis groves,
+    fortified compounds, and curved desert tracks.
     """
     rng = random.Random(seed)
     _, _, des = ssm_tool.load_raw_chunks(desert_ssm_path)
@@ -336,12 +362,9 @@ def create_desert_terrain(
     flags2 = bytearray(n)
     obstacles = bytearray(n * 2)
 
-    for i in range(n):
-        tile = rng.randint(0, 9)
-        elev = 16
-        struct.pack_into("<I", rhombs, i * 4, (elev << 16) | tile)
-        struct.pack_into("<I", flags, i * 4, 32768)
-        struct.pack_into("<H", obstacles, i * 2, 15)
+    # Organic sweeping desert dunes & undulating wadis across open terrain
+    heights = [_dune_height(x, y, seed + 11, base=16, amp=2.8) for y in range(size) for x in range(size)]
+    obs_grid = [15] * n
 
     pobj = bytearray()
 
@@ -349,35 +372,69 @@ def create_desert_terrain(
         if 16 <= px < size * 32 - 16 and 16 <= py < size * 32 - 16:
             pobj.extend(struct.pack("<HHBBBBBB", px, py, layer, *tmpl))
 
-    # Ground foliage/pebble variation (layer 5 trop & layer 1)
+    # Rich ground scrub/pebble variation (layer 5 trop)
     if 5 in palette:
-        for _ in range(260):
-            tx, ty = rng.randint(4, size - 5), rng.randint(4, size - 5)
+        for _ in range(480):
+            tx, ty = rng.randint(3, size - 4), rng.randint(3, size - 4)
             add_raw_obj(tx * 32 + 16, ty * 32 + 16, 5, rng.choice(palette[5]))
 
-    # Sculpt rocky ridges / gorges (elevated terrain + blocked cliff flanks + rocks)
+    # Sculpt asymmetric jagged geological rocky massifs inside each ridge_rect silhouette
+    import math
     rock_tmpls = palette.get(3, [(0, 179, 0, 179, 0)])
     tree_tmpls = palette.get(4, [])
-    for rx0, ry0, rx1, ry1 in ridge_rects:
+    for ri, (rx0, ry0, rx1, ry1) in enumerate(ridge_rects):
+        cx, cy = (rx0 + rx1) * 0.5, (ry0 + ry1) * 0.5
+        hx, hy = max(1.0, (rx1 - rx0) * 0.5), max(1.0, (ry1 - ry0) * 0.5)
+        ang = (ri * 0.87 + seed * 0.13) % 3.14
+        ca, sa = math.cos(ang), math.sin(ang)
         for y in range(max(0, ry0), min(size, ry1 + 1)):
             for x in range(max(0, rx0), min(size, rx1 + 1)):
+                dxn = (x - cx) / hx
+                dyn = (y - cy) / hy
+                # Skew slightly per ridge index so parallel cliffs look geological, not mirrored
+                rxn = dxn * ca - dyn * sa * 0.35
+                ryn = dxn * sa * 0.35 + dyn * ca
+                ell = (rxn * rxn * 0.78 + ryn * ryn * 0.78) ** 0.5
+                wobble = (
+                    ssm_tool._fbm_noise(x * 1.1, y * 1.1, seed + 303 + ri * 41) * 0.58
+                    + ssm_tool._fbm_noise(x * 2.7, y * 2.7, seed + 709 + ri * 17) * 0.28
+                )
+                if ell + wobble > 0.94:
+                    # Rocky scree apron on eroded edges: elevated but passable!
+                    idx = y * size + x
+                    heights[idx] = max(heights[idx], 18)
+                    if rng.random() < 0.14:
+                        add_raw_obj(x * 32 + 16, y * 32 + 16, 3, rng.choice(rock_tmpls))
+                    continue
                 idx = y * size + x
-                tile = rng.randint(0, 9)
-                struct.pack_into("<I", rhombs, idx * 4, (21 << 16) | tile)
-                struct.pack_into("<H", obstacles, idx * 2, 240)
-                if rng.random() < 0.22:
+                core = max(0.0, 1.0 - (ell + wobble * 0.45))
+                heights[idx] = max(heights[idx], min(27, int(round(19.0 + core * 8.0))))
+                obs_grid[idx] = 240
+                if rng.random() < 0.34:
                     add_raw_obj(x * 32 + 16, y * 32 + 16, 3, rng.choice(rock_tmpls))
 
-    # Fortified buildings / desert bunkers / perimeter walls
+    # Smooth talus foothill slopes outside impassable crags
+    for y in range(1, size - 1):
+        for x in range(1, size - 1):
+            idx = y * size + x
+            if obs_grid[idx] == 15:
+                if any(obs_grid[(y + dy) * size + (x + dx)] != 15 for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                    heights[idx] = max(heights[idx], 18)
+                    if rng.random() < 0.18:
+                        add_raw_obj(x * 32 + 16, y * 32 + 16, 3, rng.choice(rock_tmpls))
+
+    # Fortified compounds, villages, perimeter walls & oasis palms
     dom_tmpls = [t for t in palette.get(6, []) if t[4] == 0] or palette.get(6, [])
     zabor_tmpls = palette.get(7, [])
     for fx0, fy0, fx1, fy1 in fort_boxes:
         if dom_tmpls:
             cx, cy = (fx0 + fx1) // 2, (fy0 + fy1) // 2
-            for bx, by in [(cx - 4, cy - 3), (cx + 4, cy - 3), (cx - 4, cy + 3), (cx + 4, cy + 3)]:
+            for bx, by in [
+                (cx - 5, cy - 3), (cx + 5, cy - 3), (cx - 5, cy + 3), (cx + 5, cy + 3),
+                (cx, cy - 4), (cx, cy + 4),
+            ]:
                 add_raw_obj(bx * 32, by * 32, 6, rng.choice(dom_tmpls))
         if zabor_tmpls:
-            # Perimeter fence markers with openings at N/S/E/W
             for x in range(fx0, fx1 + 1, 2):
                 if abs(x - (fx0 + fx1) // 2) > 3:
                     add_raw_obj(x * 32, fy0 * 32, 7, rng.choice(zabor_tmpls))
@@ -387,10 +444,37 @@ def create_desert_terrain(
                     add_raw_obj(fx0 * 32, y * 32, 7, rng.choice(zabor_tmpls))
                     add_raw_obj(fx1 * 32, y * 32, 7, rng.choice(zabor_tmpls))
         if tree_tmpls:
-            for _ in range(14):
-                tx = rng.randint(max(2, fx0 - 6), min(size - 3, fx1 + 6))
-                ty = rng.randint(max(2, fy0 - 6), min(size - 3, fy1 + 6))
+            for _ in range(32):
+                tx = rng.randint(max(3, fx0 - 8), min(size - 4, fx1 + 8))
+                ty = rng.randint(max(3, fy0 - 8), min(size - 4, fy1 + 8))
                 add_raw_obj(tx * 32 + 16, ty * 32 + 16, 4, rng.choice(tree_tmpls))
+
+    # Optional octagonal perimeter earthworks / fortress ring (e.g. Bir Hakeim)
+    if zabor_tmpls:
+        import math
+        for ocx, ocy, orad in oct_forts:
+            for deg in range(0, 360, 7):
+                # Leave crisp N/S/E/W convoy gates open
+                if min(deg % 90, 90 - (deg % 90)) < 12:
+                    continue
+                rad = math.radians(deg)
+                wx = int(round(ocx + math.cos(rad) * orad))
+                wy = int(round(ocy + math.sin(rad) * orad))
+                add_raw_obj(wx * 32, wy * 32, 7, rng.choice(zabor_tmpls))
+
+    if dom_tmpls:
+        for bx, by in extra_doms:
+            add_raw_obj(bx * 32, by * 32, 6, rng.choice(dom_tmpls))
+
+    # Additional scattered desert palm groves / wadi scrub copses
+    if tree_tmpls:
+        for _ in range(24):
+            gx, gy = rng.randint(8, size - 9), rng.randint(8, size - 9)
+            if obs_grid[gy * size + gx] == 15:
+                for _ in range(rng.randint(3, 7)):
+                    tx = max(3, min(size - 4, gx + rng.randint(-3, 3)))
+                    ty = max(3, min(size - 4, gy + rng.randint(-3, 3)))
+                    add_raw_obj(tx * 32 + 16, ty * 32 + 16, 4, rng.choice(tree_tmpls))
 
     # Craters (layer 9 vor)
     vor_tmpls = palette.get(9, [])
@@ -400,18 +484,27 @@ def create_desert_terrain(
                 tx, ty = rng.randint(cx0, cx1), rng.randint(cy0, cy1)
                 add_raw_obj(tx * 32 + 16, ty * 32 + 16, 9, rng.choice(vor_tmpls))
 
-    # Ensure road corridors are 100% passable & flat
+    # Ensure road corridors are 100% passable & smoothly graded
     for cx0, cy0, cx1, cy1 in road_corridors:
         for y in range(max(0, cy0), min(size, cy1 + 1)):
             for x in range(max(0, cx0), min(size, cx1 + 1)):
                 idx = y * size + x
-                tile = rng.randint(0, 9)
-                struct.pack_into("<I", rhombs, idx * 4, (16 << 16) | tile)
-                struct.pack_into("<H", obstacles, idx * 2, 15)
+                heights[idx] = 16
+                obs_grid[idx] = 15
 
+    for idx in range(n):
+        tile = rng.randint(0, 9)
+        struct.pack_into("<I", rhombs, idx * 4, (heights[idx] << 16) | tile)
+        struct.pack_into("<I", flags, idx * 4, 32768)
+        struct.pack_into("<H", obstacles, idx * 2, obs_grid[idx])
+
+    splines = list(road_splines)
     return {
         "P-INFO": struct.pack("<3I", 3, size, size),
-        "P-MINI": ssm_tool.synthesize_minimap(bytes(rhombs), bytes(obstacles), size, size, 3),
+        "P-MINI": ssm_tool.synthesize_minimap(
+            bytes(rhombs), bytes(obstacles), size, size, 3,
+            flags=bytes(flags), objects=bytes(pobj), roads=road_corridors, road_splines=splines,
+        ),
         "P-LNAMES": des["P-LNAMES"],
         "P-RHOMBS": bytes(rhombs),
         "P-FLAGS": bytes(flags),
@@ -419,6 +512,9 @@ def create_desert_terrain(
         "P-OBSTACLES": bytes(obstacles),
         "P-AIRFIELDS": b"\x00" * 3456,
         "P-OBJECTS": bytes(pobj),
+        "_CUSTOM_TERRAIN": True,
+        "_ROADS": list(road_corridors),
+        "_ROAD_SPLINES": splines,
     }
 
 
@@ -443,51 +539,110 @@ def create_winter_terrain(
     flags2 = bytearray(n)
     obstacles = bytearray(n * 2)
 
-    # Start with snow-covered taiga; block heavy vehicles off-road
+    road_corridors = [
+        (0, road_y0, size - 1, road_y1),           # Main E-W Raate Road
+        (10, 20, size - 10, 34),                 # North forest ski trail
+        (10, 92, size - 10, 106),                # South forest ski trail
+        (20, 18, 34, 110),                       # West cross track
+        (56, 18, 74, 110),                       # Haukila crossroads track
+        (94, 18, 110, 110),                      # East cross track
+    ]
+
+    # Winding Karelian forest roads & ski trails traced gracefully inside the corridors
+    road_splines = [
+        [(0, 63), (26, 62), (48, 65), (65, 63), (88, 61), (104, 64), (127, 63)],  # Raate Road
+        [(12, 27), (35, 25), (64, 27), (95, 29), (116, 26)],                      # North ski trail
+        [(12, 99), (38, 101), (64, 98), (90, 97), (116, 100)],                    # South ski trail
+        [(27, 20), (28, 42), (26, 63), (27, 82), (28, 106)],                      # West flank trail
+        [(65, 20), (63, 42), (65, 63), (66, 82), (64, 106)],                      # Haukila track
+        [(102, 20), (103, 42), (101, 64), (102, 82), (101, 106)],                 # East trail
+    ]
+
+    # Rolling sub-arctic taiga hills rising outside cleared corridors + frozen Suomussalmi lakes
     for y in range(size):
         for x in range(size):
             idx = y * size + x
             tile = rng.randint(0, 7)
-            elev = 16 if road_y0 <= y <= road_y1 else rng.choice((16, 17, 18))
-            struct.pack_into("<I", rhombs, idx * 4, (elev << 16) | tile)
-            struct.pack_into("<I", flags, idx * 4, 32768)
-            # Vehicles stuck off-road unless in road corridor or north/south ski trails or central Haukila clearing
             in_road = (road_y0 <= y <= road_y1)
             in_north_trail = (20 <= y <= 34 and 10 <= x <= size - 10)
             in_south_trail = (92 <= y <= 106 and 10 <= x <= size - 10)
             in_cross = (56 <= x <= 74 and 18 <= y <= 110) or (94 <= x <= 110 and 18 <= y <= 110) or (20 <= x <= 34 and 18 <= y <= 110)
-            passable = in_road or in_north_trail or in_south_trail or in_cross
-            struct.pack_into("<H", obstacles, idx * 2, 15 if passable else 240)
+            core_passable = in_road or in_north_trail or in_south_trail or in_cross
+
+            # Organic snow glades / meadow fingers branching out from corridors so forest edges
+            # look natural rather than ruler-straight, while never blocking any road or trail!
+            edge_dist = min(
+                abs(y - (road_y0 + road_y1) * 0.5) - (road_y1 - road_y0) * 0.5,
+                abs(y - 27.0) - 7.0 if 10 <= x <= size - 10 else 99.0,
+                abs(y - 99.0) - 7.0 if 10 <= x <= size - 10 else 99.0,
+                abs(x - 27.0) - 7.0 if 18 <= y <= 110 else 99.0,
+                abs(x - 65.0) - 9.0 if 18 <= y <= 110 else 99.0,
+                abs(x - 102.0) - 8.0 if 18 <= y <= 110 else 99.0,
+            )
+            glade_noise = ssm_tool._fbm_noise(x * 0.85, y * 0.85, seed + 511)
+            natural_glade = (edge_dist < 8.5 and (glade_noise - edge_dist * 0.042) > -0.10) or (glade_noise > 0.16)
+            passable = core_passable or natural_glade
+
+            # Frozen taiga lakes tucked cleanly inside locked pine islands away from all passable corridors
+            lake1 = ((x - 45) / 7.5) ** 2 + ((y - 44) / 5.5) ** 2 + ssm_tool._fbm_noise(x * 2, y * 2, 11) * 0.45
+            lake2 = ((x - 84) / 8.0) ** 2 + ((y - 81) / 5.5) ** 2 + ssm_tool._fbm_noise(x * 2, y * 2, 22) * 0.45
+            lake3 = ((x - 45) / 6.5) ** 2 + ((y - 80) / 5.0) ** 2 + ssm_tool._fbm_noise(x * 2, y * 2, 33) * 0.45
+            in_lake = (not core_passable) and (lake1 < 0.9 or lake2 < 0.9 or lake3 < 0.9)
+
+            if in_lake:
+                elev = 12
+                obs_v = 3840
+            elif in_road:
+                elev = 15
+                obs_v = 15
+            elif passable:
+                elev = _dune_height(x, y, seed + 7, base=16, amp=1.1)
+                obs_v = 15
+            else:
+                elev = _dune_height(x, y, seed + 29, base=19, amp=2.8)
+                obs_v = 240
+
+            struct.pack_into("<I", rhombs, idx * 4, (elev << 16) | tile)
+            struct.pack_into("<I", flags, idx * 4, 32768)
+            struct.pack_into("<H", obstacles, idx * 2, obs_v)
 
     pobj = bytearray()
-    # Valid Winter trees from desc_scheme2/land/TREE intersected with game_scheme2/tree.res
     winter_trees = [0, 1, 2, 8, 9, 10]
     winter_craters = [0, 1, 8, 9, 16, 17]
     winter_doms = [2, 3, 6, 7, 8, 9]
 
-    for y in range(4, size - 4, 2):
-        for x in range(4, size - 4, 2):
+    for y in range(3, size - 3, 2):
+        for x in range(3, size - 3, 2):
             obs = struct.unpack_from("<H", obstacles, (y * size + x) * 2)[0]
-            if obs != 15 and rng.random() < 0.30:
+            if obs == 240 and rng.random() < 0.48:
                 tid = rng.choice(winter_trees)
-                pobj.extend(struct.pack("<HHBBBBBB", x * 32 + 16, y * 32 + 16, 4, 0, 179, 0, tid, 0))
+                ox = x * 32 + rng.randint(6, 26)
+                oy = y * 32 + rng.randint(6, 26)
+                pobj.extend(struct.pack("<HHBBBBBB", ox, oy, 4, 0, 179, 0, tid, 0))
 
-    # Haukila crossroads log cabins (near x=64, y=48..52 and y=74..78)
-    for bx, by in [(58, 49), (66, 49), (58, 76), (68, 76), (26, 51), (98, 51)]:
+    # Haukila crossroads & East/West log cabins flanking Raate Road
+    for bx, by in [
+        (58, 49), (66, 49), (58, 76), (68, 76), (62, 51), (69, 75),
+        (24, 51), (31, 51), (26, 75), (96, 51), (104, 51), (99, 75),
+        (46, 53), (49, 74), (80, 53), (84, 73),
+    ]:
         did = rng.choice(winter_doms)
         pobj.extend(struct.pack("<HHBBBBBB", bx * 32, by * 32, 6, 0, 179, 0, did, 0))
 
     # Shell craters along Raate Road chokepoints
     for cx in [30, 62, 95]:
-        for _ in range(8):
-            tx = cx + rng.randint(-5, 5)
+        for _ in range(10):
+            tx = cx + rng.randint(-6, 6)
             ty = rng.randint(road_y0 + 1, road_y1 - 1)
             vid = rng.choice(winter_craters)
             pobj.extend(struct.pack("<HHBBBBBB", tx * 32 + 16, ty * 32 + 16, 9, 179, 179, 0, vid, 0))
 
     return {
         "P-INFO": struct.pack("<3I", 1, size, size),
-        "P-MINI": ssm_tool.synthesize_minimap(bytes(rhombs), bytes(obstacles), size, size, 1),
+        "P-MINI": ssm_tool.synthesize_minimap(
+            bytes(rhombs), bytes(obstacles), size, size, 1,
+            flags=bytes(flags), objects=bytes(pobj), roads=road_corridors, road_splines=road_splines,
+        ),
         "P-LNAMES": des["P-LNAMES"],
         "P-RHOMBS": bytes(rhombs),
         "P-FLAGS": bytes(flags),
@@ -495,4 +650,7 @@ def create_winter_terrain(
         "P-OBSTACLES": bytes(obstacles),
         "P-AIRFIELDS": b"\x00" * 3456,
         "P-OBJECTS": bytes(pobj),
+        "_CUSTOM_TERRAIN": True,
+        "_ROADS": road_corridors,
+        "_ROAD_SPLINES": road_splines,
     }
