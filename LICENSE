@@ -1,0 +1,45 @@
+MIT License
+
+Copyright (c) 2026 Forgotten Fronts Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+THIRD-PARTY GAME ASSETS & TRADEMARKS NOTICE
+-------------------------------------------------------------------------------
+
+This repository contains an unofficial, non-commercial community single-player
+extension pack, Python modding toolkit, custom unit/weapon descriptors, and
+mission scripts for Sudden Strike: Resource War.
+
+1. NOT A STANDALONE GAME: This project contains no game executables, DLLs,
+   music/sound files, or sprite/tileset archives. A legitimate, legally owned
+   installation of Fireglow Games' Sudden Strike: Resource War (e.g. via GOG.com)
+   is required to play any included mission.
+2. ORIGINAL CONTENT SCOPE: The MIT License above applies to all original Python
+   tools (tools/), mission generators (missions/), unit definitions (mod_units/),
+   validation suites (tests/), installers, and documentation authored for this
+   project.
+3. BASE GAME COMPATIBILITY DATA: Base registry references (e.g. unit indices in
+   mod_units/desc_src/) and stock terrain layouts referenced inside scenario files
+   remain the intellectual property of their respective copyright holders and are
+   included strictly for mod compatibility inside an owned copy of the game under
+   interoperability / fair-use fan-modding norms.
+4. TRADEMARKS: "Sudden Strike", "Sudden Strike II", "Sudden Strike: Resource War",
+   "Fireglow Games", and related marks are trademarks of their respective owners.

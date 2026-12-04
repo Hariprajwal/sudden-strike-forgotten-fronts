@@ -6,12 +6,12 @@ An original community extension pack of **10 Single-Player Missions** for **Sudd
 
 ## Repository Layout
 
-- `MISSIONS_PLAN.md` — Historical research, tactical design, custom units, and build roadmap for all 10 missions.
-- `idea.txt` — Original project notes (plus long-term vision for a standalone browser/mobile RTS).
-- `tools/` *(next)* — Python `FZFS` (`.sue`/`.ssx`) packer/unpacker and `.ssm` / `maps.src` mission pipeline.
-- `mod_units/` *(next)* — Custom soldiers, vehicles, weapons (`UNITS/`, `SHOTS/`), and localized strings (`desc.lng`).
-- `missions/` *(next)* — Mission sources, scripts, briefings, and compiled `.ssm` files for `maps\single\`.
-- `temp_repos/` *(gitignored)* — Cloned reference repos (`WarStorm`, `WarMotion`, `WarToolKit`, `WarAction`, `FZFS`, `modding`) used only during development and deleted once finished.
+- `MISSIONS_PLAN.md` — Historical research, tactical design, custom units, and build architecture for all 10 missions.
+- `tools/` — Python `FZFS` (`.sue`/`.ssx`) packer/unpacker, `.ssm` compiler, and auto-installer (`install_mod.py`).
+- `mod_units/` — Custom soldiers, vehicles, weapons (`UNITS/`, `AVIA/`), and localized strings (`desc.lng`).
+- `missions/` — Mission generators, scripts, briefings, and compiled `.ssm` files for `maps\single\`.
+- `tests/` — Automated binary validation, bridge-reachability BFS checks, and unit tests.
+- `temp_repos/` *(gitignored)* — Cloned open-source reference repos (`WarStorm`, `WarMotion`, `WarToolKit`, `WarAction`, `FZFS`, `modding`) used during reverse engineering.
 
 ---
 

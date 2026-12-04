@@ -24,9 +24,45 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GAME_DIR = Path(r"C:\GOG Games\Sudden Strike Resource War")
+CANDIDATE_GAME_DIRS = (
+    DEFAULT_GAME_DIR,
+    Path(r"C:\Program Files (x86)\GOG Galaxy\Games\Sudden Strike Resource War"),
+    Path(r"C:\Program Files\GOG Galaxy\Games\Sudden Strike Resource War"),
+    Path(r"C:\Program Files (x86)\Steam\steamapps\common\Sudden Strike Resource War"),
+    Path(r"D:\GOG Games\Sudden Strike Resource War"),
+    Path.cwd(),
+)
 MOD_DESC_SRC = ROOT / "mod_units" / "dist" / "mod_desc.sue"
 MOD_LNG_SRC = ROOT / "mod_units" / "dist" / "mod_lng.sue"
 MISSIONS_SRC_DIR = ROOT / "missions" / "dist"
+
+
+def detect_game_dir() -> Path:
+    """Return the first accessible Sudden Strike: Resource War directory containing sudtest.ini across drives C..Z."""
+    candidates: list[Path] = [Path.cwd(), *CANDIDATE_GAME_DIRS]
+    for drive_letter in "CDEFGHIJKLMNOPQRSTUVWXYZ":
+        root = Path(f"{drive_letter}:\\")
+        try:
+            if not root.exists():
+                continue
+        except OSError:
+            continue
+        for rel in (
+            r"GOG Games\Sudden Strike Resource War",
+            r"Games\Sudden Strike Resource War",
+            r"Sudden Strike Resource War",
+            r"Program Files (x86)\GOG Galaxy\Games\Sudden Strike Resource War",
+            r"Program Files\GOG Galaxy\Games\Sudden Strike Resource War",
+            r"Program Files (x86)\Steam\steamapps\common\Sudden Strike Resource War",
+        ):
+            candidates.append(root / rel)
+    for candidate in candidates:
+        try:
+            if (candidate / "sudtest.ini").is_file():
+                return candidate
+        except OSError:
+            continue
+    return DEFAULT_GAME_DIR
 
 
 def prepend_archive_token(line: str, key: str, token: str) -> str:
@@ -145,15 +181,16 @@ def uninstall(game_dir: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Install Forgotten Fronts extension pack into Sudden Strike: Resource War")
-    parser.add_argument("--game-dir", type=Path, default=DEFAULT_GAME_DIR, help="Path to Sudden Strike Resource War folder")
+    parser.add_argument("--game-dir", type=Path, default=None, help="Path to Sudden Strike Resource War folder (auto-detected if omitted)")
     parser.add_argument("--uninstall", action="store_true", help="Remove installed mod files and restore sudtest.ini.bak")
     args = parser.parse_args()
+    target_dir = args.game_dir if args.game_dir is not None else detect_game_dir()
 
     try:
         if args.uninstall:
-            uninstall(args.game_dir)
+            uninstall(target_dir)
         else:
-            install(args.game_dir)
+            install(target_dir)
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

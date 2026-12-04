@@ -3,7 +3,9 @@
 Unit & round-trip tests for sue_tool.py and ssm_tool.py.
 """
 
+import os
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -135,6 +137,56 @@ class TestInstallMod(unittest.TestCase):
         self.assertIn("Menu=mod_lng.sue;lng.sue;menu_common.sue\r\n", once)
         self.assertIn("Game=mod_desc.sue;game_common.sue\r\n", once)
         self.assertIn("Scheme1=desc_common.sue;game_scheme1.sue\r\n", once)
+
+    def test_detect_game_dir_returns_path(self):
+        detected = install_mod.detect_game_dir()
+        self.assertIsInstance(detected, Path)
+
+    def test_batch_install_and_uninstall_roundtrip(self):
+        if os.name != "nt":
+            self.skipTest("Windows batch installer test")
+        sample_ini = (
+            "[Data]\r\n"
+            "Common=lng.sue;[_single\\]maps\\single\\\r\n"
+            "Menu=lng.sue;menu_common.sue\r\n"
+            "Game=game_common.sue\r\n"
+            "[Game]\r\n"
+            "VideoMode=3\r\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            gdir = Path(td)
+            (gdir / "sudtest.ini").write_bytes(sample_ini.encode("cp1252"))
+            res = subprocess.run(
+                ["cmd", "/c", str(ROOT / "install.bat"), str(gdir)],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(res.returncode, 0, f"install.bat failed:\n{res.stdout}\n{res.stderr}")
+            self.assertEqual(res.stderr.strip(), "", f"Unexpected stderr from install.bat:\n{res.stderr}")
+            self.assertFalse((ROOT / "Single").exists(), "Unescaped redirection created stray Single file")
+            self.assertTrue((gdir / "sudtest.ini.bak").is_file())
+            self.assertTrue((gdir / "mod_desc.sue").is_file())
+            self.assertTrue((gdir / "mod_lng.sue").is_file())
+            patched = (gdir / "sudtest.ini").read_bytes().decode("cp1252")
+            self.assertIn("Common=mod_lng.sue;lng.sue;[_single\\]maps\\single\\\r\n", patched)
+            self.assertIn("Menu=mod_lng.sue;lng.sue;menu_common.sue\r\n", patched)
+            self.assertIn("Game=mod_desc.sue;game_common.sue\r\n", patched)
+            ssms = list((gdir / "maps" / "single").glob("*.ssm"))
+            self.assertEqual(len(ssms), 10)
+
+            res_u = subprocess.run(
+                ["cmd", "/c", str(ROOT / "uninstall.bat"), str(gdir)],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(res_u.returncode, 0, f"uninstall.bat failed:\n{res_u.stdout}\n{res_u.stderr}")
+            self.assertEqual((gdir / "sudtest.ini").read_bytes().decode("cp1252"), sample_ini)
+            self.assertFalse((gdir / "mod_desc.sue").exists())
+            self.assertEqual(list((gdir / "maps" / "single").glob("*.ssm")), [])
 
     def test_installed_files_in_game_dir_if_accessible(self):
         try:

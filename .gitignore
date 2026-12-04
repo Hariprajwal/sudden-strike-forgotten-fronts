@@ -1,6 +1,7 @@
-# Ignore environment secrets
+# Ignore environment secrets & personal planning scratchpad
 .env
 .env.*
+idea.txt
 
 # Ignore reference repositories cloned into temp_repos
 temp_repos/
